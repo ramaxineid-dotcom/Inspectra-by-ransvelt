@@ -3,10 +3,11 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#f4f7f4">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3f6f2">
 <title>INSPECTRA — Web Source Inspector</title>
-<meta name="description" content="INSPECTRA — Inspect public website HTML source with a modern cyber interface.">
+<meta name="description" content="INSPECTRA - Public website HTML source inspector by RansVelt Project AI.">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -15,67 +16,55 @@
 <style>
 :root{
   --bg:#f3f6f2;
-  --surface:#ffffff;
-  --surface2:#edf2ed;
+  --white:#fff;
   --ink:#17221c;
-  --muted:#718078;
+  --muted:#78877c;
   --line:#dce5dc;
   --green:#baff42;
-  --green-dark:#315b12;
+  --green2:#e8f8d8;
   --cyan:#36d9e8;
   --pink:#ff72b6;
   --purple:#a78bfa;
   --blue:#6ca7ff;
   --shadow:7px 7px 0 #dce5dc;
-  --shadow-small:4px 4px 0 #dce5dc;
   --mono:"JetBrains Mono",monospace;
   --heading:"Space Grotesk",sans-serif;
   --body:"Outfit",sans-serif;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
 body{
   margin:0;
-  color:var(--ink);
-  background:
-    radial-gradient(circle at 1px 1px,#d9e2d9 1px,transparent 0) 0 0/23px 23px,
-    var(--bg);
-  font-family:var(--body);
   min-height:100vh;
+  color:var(--ink);
+  font-family:var(--body);
+  background:
+    radial-gradient(circle at 1px 1px,#d9e2d9 1px,transparent 1px) 0 0/23px 23px,
+    var(--bg);
 }
 button,input{font:inherit}
 button{cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
 button:focus-visible,input:focus-visible{
   outline:3px solid var(--cyan);
   outline-offset:3px;
 }
-::selection{background:var(--green);color:#17221c}
-
-.app{
-  width:min(1440px,100%);
-  margin:auto;
-  padding:26px;
-}
+.app{width:min(1440px,100%);margin:auto;padding:26px}
 .topbar{
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:18px;
+  gap:15px;
   margin-bottom:35px;
 }
-.brand{
-  display:flex;
-  align-items:center;
-  gap:13px;
-}
+.brand{display:flex;align-items:center;gap:13px}
 .brand-mark{
-  width:45px;height:45px;
+  width:46px;height:46px;
   display:grid;place-items:center;
-  background:var(--green);
   border:2px solid var(--ink);
+  background:var(--green);
   border-radius:13px;
   box-shadow:4px 4px 0 var(--ink);
-  font-size:21px;
+  font-size:20px;
 }
 .brand-name{
   font:800 25px var(--heading);
@@ -83,23 +72,19 @@ button:focus-visible,input:focus-visible{
 }
 .brand-name span{color:#6a9f25}
 .top-status{
-  display:flex;
-  align-items:center;
-  gap:9px;
+  display:flex;align-items:center;gap:9px;
   border:1px solid var(--line);
-  background:var(--surface);
+  background:white;
   border-radius:30px;
   padding:10px 15px;
-  font-size:13px;
-  font-weight:600;
+  font-size:12px;
+  font-weight:700;
 }
 .status-dot{
-  width:9px;height:9px;
-  border-radius:50%;
+  width:9px;height:9px;border-radius:50%;
   background:#73d43c;
   box-shadow:0 0 0 4px #e9f8dc;
 }
-
 .hero{
   display:grid;
   grid-template-columns:1.2fr .8fr;
@@ -112,17 +97,12 @@ button:focus-visible,input:focus-visible{
   letter-spacing:-5px;
   margin:0 0 18px;
 }
-.marker{
-  position:relative;
-  display:inline-block;
-  z-index:0;
-}
+.marker{position:relative;z-index:0}
 .marker:after{
   content:"";
   position:absolute;
+  left:-3px;right:-3px;bottom:3px;
   height:13px;
-  left:-3px;right:-3px;
-  bottom:3px;
   background:var(--green);
   z-index:-1;
   transform:rotate(-1.5deg);
@@ -145,16 +125,8 @@ button:focus-visible,input:focus-visible{
   position:relative;
   overflow:hidden;
 }
-.art-top{
-  display:flex;
-  gap:7px;
-  margin-bottom:24px;
-}
-.art-top i{
-  width:10px;height:10px;
-  border-radius:50%;
-  background:var(--pink);
-}
+.art-top{display:flex;gap:7px;margin-bottom:24px}
+.art-top i{width:10px;height:10px;border-radius:50%;background:var(--pink)}
 .art-top i:nth-child(2){background:var(--green)}
 .art-top i:nth-child(3){background:var(--cyan)}
 .art-code{
@@ -180,7 +152,6 @@ button:focus-visible,input:focus-visible{
   0%,100%{transform:translateY(0) rotate(35deg) skew(-8deg,-8deg)}
   50%{transform:translateY(-10px) rotate(42deg) skew(-8deg,-8deg)}
 }
-
 .workspace{
   display:grid;
   grid-template-columns:minmax(0,1fr) 285px;
@@ -189,7 +160,7 @@ button:focus-visible,input:focus-visible{
 }
 .main-column{min-width:0}
 .panel{
-  background:var(--surface);
+  background:var(--white);
   border:1px solid var(--line);
   border-radius:21px;
   box-shadow:var(--shadow);
@@ -205,7 +176,6 @@ button:focus-visible,input:focus-visible{
 .section-heading h2{
   margin:0;
   font:700 21px var(--heading);
-  letter-spacing:-.7px;
 }
 .heading-tag{
   padding:6px 10px;
@@ -214,31 +184,21 @@ button:focus-visible,input:focus-visible{
   color:#537c20;
   font:600 10px var(--mono);
 }
-.url-row{
-  display:flex;
-  gap:10px;
-}
-.url-wrap{
-  flex:1;
-  min-width:0;
-  position:relative;
-}
+.url-row{display:flex;gap:10px}
+.url-wrap{flex:1;min-width:0;position:relative}
 .url-wrap i{
-  position:absolute;
-  left:17px;top:50%;
+  position:absolute;left:17px;top:50%;
   transform:translateY(-50%);
   color:#829087;
 }
 .url-input{
-  width:100%;
-  height:55px;
+  width:100%;height:55px;
   border:1.5px solid var(--line);
   background:#f8faf8;
   border-radius:13px;
   padding:0 15px 0 46px;
   color:var(--ink);
   font:13px var(--mono);
-  transition:.2s;
 }
 .url-input:focus{
   border-color:#8abf48;
@@ -251,14 +211,16 @@ button:focus-visible,input:focus-visible{
   border-radius:13px;
   padding:0 23px;
   background:var(--green);
-  color:#17221c;
+  color:var(--ink);
   font-weight:800;
   box-shadow:4px 4px 0 var(--ink);
   transition:.15s;
   white-space:nowrap;
 }
-.inspect-btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
-.inspect-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.inspect-btn:hover:not(:disabled){
+  transform:translate(-2px,-2px);
+  box-shadow:6px 6px 0 var(--ink);
+}
 .helper{
   margin:13px 0 0;
   color:var(--muted);
@@ -266,7 +228,6 @@ button:focus-visible,input:focus-visible{
   line-height:1.6;
 }
 .helper i{color:#7bb52e;margin-right:5px}
-
 .result-panel{overflow:hidden}
 .result-top{
   padding:17px 20px;
@@ -277,9 +238,7 @@ button:focus-visible,input:focus-visible{
   border-bottom:1px solid var(--line);
 }
 .result-title{
-  display:flex;
-  align-items:center;
-  gap:10px;
+  display:flex;align-items:center;gap:10px;
   font:700 16px var(--heading);
 }
 .result-title i{color:#75ad2f}
@@ -294,11 +253,12 @@ button:focus-visible,input:focus-visible{
   font-weight:600;
   transition:.2s;
 }
-.small-btn:hover{background:var(--surface2);transform:translateY(-1px)}
-.small-btn:disabled{opacity:.4;cursor:not-allowed}
+.small-btn:hover:not(:disabled){
+  background:#f1f6ef;
+  transform:translateY(-1px);
+}
 .tabs{
-  display:flex;
-  gap:7px;
+  display:flex;gap:7px;
   padding:13px 18px;
   border-bottom:1px solid var(--line);
   background:#fafcfa;
@@ -329,11 +289,8 @@ button:focus-visible,input:focus-visible{
   border-bottom:1px solid var(--line);
 }
 .source-toolbar label{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  color:var(--muted);
-  font-size:12px;
+  display:flex;align-items:center;gap:8px;
+  color:var(--muted);font-size:12px;
 }
 .search-wrap{position:relative;max-width:260px;width:100%}
 .search-wrap i{
@@ -374,11 +331,7 @@ button:focus-visible,input:focus-visible{
   color:#34443a;
   tab-size:2;
 }
-.code-content mark{
-  background:#e7ff9f;
-  color:#17221c;
-  border-radius:3px;
-}
+.code-content mark{background:#e7ff9f;color:#17221c;border-radius:3px}
 .empty-state{
   min-height:460px;
   display:flex;
@@ -404,151 +357,96 @@ button:focus-visible,input:focus-visible{
   font:700 19px var(--heading);
   margin:0 0 7px;
 }
-.empty-state p{font-size:13px;max-width:300px;line-height:1.6;margin:0}
-
+.empty-state p{
+  font-size:13px;max-width:300px;line-height:1.6;margin:0
+}
 .preview-wrap{height:620px;background:#e9eeea}
 .preview-bar{
   height:39px;
   background:#f5f8f5;
   border-bottom:1px solid var(--line);
-  display:flex;
-  align-items:center;
-  padding:0 13px;
-  gap:7px;
+  display:flex;align-items:center;
+  padding:0 13px;gap:7px;
 }
-.preview-bar span{
-  width:8px;height:8px;border-radius:50%;
-  background:#ff8b8b;
-}
+.preview-bar span{width:8px;height:8px;border-radius:50%;background:#ff8b8b}
 .preview-bar span:nth-child(2){background:#f6c65e}
 .preview-bar span:nth-child(3){background:#83d77c}
 .preview-bar small{
-  margin-left:8px;color:var(--muted);
-  font:10px var(--mono);
+  margin-left:8px;color:var(--muted);font:10px var(--mono)
 }
 .preview-frame{
   width:100%;height:calc(100% - 39px);
   border:0;background:#fff;
 }
 .side-panel{padding:19px;position:sticky;top:20px}
-.side-title{
-  margin:0 0 15px;
-  font:700 17px var(--heading);
-}
+.side-title{margin:0 0 15px;font:700 17px var(--heading)}
 .stat-card{
-  padding:14px;
-  background:#f5f8f4;
+  padding:14px;background:#f5f8f4;
   border:1px solid var(--line);
-  border-radius:13px;
-  margin-bottom:10px;
+  border-radius:13px;margin-bottom:10px;
 }
-.stat-label{
-  color:var(--muted);
-  font-size:11px;
-  margin-bottom:5px;
-}
-.stat-value{
-  font:700 20px var(--heading);
-}
+.stat-label{color:var(--muted);font-size:11px;margin-bottom:5px}
+.stat-value{font:700 20px var(--heading)}
 .stat-value span{font-size:11px;color:#7d8c80}
-.endpoint-heading{
+.endpoint-heading,.history-heading{
   display:flex;align-items:center;justify-content:space-between;
   margin:22px 0 12px;
 }
-.endpoint-heading h3{font:700 14px var(--heading);margin:0}
-.endpoint-count{
-  font:11px var(--mono);
-  color:#789d43;
+.endpoint-heading h3,.history-heading h3{
+  font:700 14px var(--heading);margin:0
 }
-.endpoint-list{display:grid;gap:8px}
+.endpoint-count{font:11px var(--mono);color:#789d43}
 .endpoint-item{
   display:flex;align-items:center;gap:9px;
-  padding:9px 10px;
-  border:1px solid var(--line);
-  border-radius:10px;
-  font-size:11px;
-  color:#526157;
-  background:#fff;
-  min-width:0;
+  padding:10px;border:1px solid var(--line);
+  border-radius:10px;font-size:11px;
+  color:#526157;background:#fff;
+  overflow:hidden;
 }
 .endpoint-item i{color:#8a9a8d}
-.endpoint-item span{
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-}
-.endpoint-item.active{
-  background:#f0f9e5;
-  border-color:#a8d77b;
-  color:#41651f;
-}
+.endpoint-item.active{background:#f0f9e5;border-color:#a8d77b}
 .endpoint-item.success i{color:#5cae39}
 .endpoint-item.failed i{color:#e17d7d}
-.history-heading{
-  display:flex;align-items:center;justify-content:space-between;
-  margin:22px 0 12px;
-}
-.history-heading h3{font:700 14px var(--heading);margin:0}
-.clear-history{
-  border:0;background:none;color:#8a9690;font-size:11px;
-}
+.endpoint-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .history-list{display:grid;gap:7px}
 .history-item{
   border:1px solid var(--line);
-  background:#fff;
-  border-radius:9px;
-  padding:10px;
-  text-align:left;
-  color:#56645a;
-  font:10px var(--mono);
+  background:#fff;border-radius:9px;
+  padding:10px;text-align:left;
+  color:#56645a;font:10px var(--mono);
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
 .history-item:hover{background:#f0f8e9}
 .history-empty{font-size:11px;color:#98a39b}
-
+.clear-history{border:0;background:none;color:#8a9690;font-size:11px}
 .footer{
-  display:flex;
-  justify-content:space-between;
-  gap:12px;
-  padding:25px 3px 5px;
-  color:#829087;
-  font-size:12px;
+  display:flex;justify-content:space-between;
+  gap:12px;padding:25px 3px 5px;
+  color:#829087;font-size:12px;
 }
 .footer strong{color:var(--ink)}
 .footer-right{font:10px var(--mono)}
-
 .toast{
-  position:fixed;
-  bottom:24px;left:50%;
+  position:fixed;bottom:24px;left:50%;
   transform:translate(-50%,20px);
   background:#17221c;color:#fff;
-  padding:12px 17px;
-  border-radius:11px;
-  font-size:13px;
-  opacity:0;
-  pointer-events:none;
-  transition:.25s;
-  z-index:100;
-  box-shadow:4px 4px 0 #baff42;
+  padding:12px 17px;border-radius:11px;
+  font-size:13px;opacity:0;pointer-events:none;
+  transition:.25s;z-index:100;
+  box-shadow:4px 4px 0 var(--green);
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
-
 .scan-overlay{
-  position:fixed;
-  inset:0;
-  z-index:90;
-  display:none;
-  align-items:center;
-  justify-content:center;
-  padding:20px;
-  background:rgba(20,32,24,.48);
+  position:fixed;inset:0;z-index:90;
+  display:none;align-items:center;justify-content:center;
+  padding:20px;background:rgba(20,32,24,.48);
   backdrop-filter:blur(8px);
 }
 .scan-overlay.show{display:flex}
 .scan-card{
   width:min(470px,100%);
-  background:#fafff8;
-  border:2px solid var(--ink);
-  border-radius:21px;
-  padding:24px;
+  background:#fafff8;border:2px solid var(--ink);
+  border-radius:21px;padding:24px;
   box-shadow:9px 9px 0 var(--green);
   animation:scanEnter .3s ease;
 }
@@ -562,86 +460,64 @@ button:focus-visible,input:focus-visible{
 }
 .scan-head h3{font:800 22px var(--heading);margin:0}
 .scan-badge{
-  background:var(--green);
-  padding:6px 9px;
-  border:1px solid var(--ink);
-  border-radius:7px;
+  background:var(--green);padding:6px 9px;
+  border:1px solid var(--ink);border-radius:7px;
   font:700 10px var(--mono);
 }
 .scan-visual{
-  height:100px;
-  background:#eaf5e9;
-  border:1px solid #cbdcc9;
-  border-radius:13px;
-  margin-bottom:17px;
-  position:relative;
-  overflow:hidden;
+  height:100px;background:#eaf5e9;
+  border:1px solid #cbdcc9;border-radius:13px;
+  margin-bottom:17px;position:relative;overflow:hidden;
   display:flex;align-items:center;justify-content:center;
 }
 .scan-grid{
   position:absolute;inset:0;
-  background:linear-gradient(90deg,transparent 49%,#d2e5d1 50%,transparent 51%) 0 0/28px 28px,
-             linear-gradient(transparent 49%,#d2e5d1 50%,transparent 51%) 0 0/28px 28px;
+  background:
+    linear-gradient(90deg,transparent 49%,#d2e5d1 50%,transparent 51%) 0 0/28px 28px,
+    linear-gradient(transparent 49%,#d2e5d1 50%,transparent 51%) 0 0/28px 28px;
   opacity:.6;
 }
 .scan-beam{
-  position:absolute;
-  width:100%;height:3px;
-  background:var(--cyan);
-  box-shadow:0 0 15px var(--cyan);
-  top:0;
-  animation:beam 1.4s linear infinite;
+  position:absolute;width:100%;height:3px;
+  background:var(--cyan);box-shadow:0 0 15px var(--cyan);
+  top:0;animation:beam 1.4s linear infinite;
 }
 @keyframes beam{to{top:100%}}
 .scan-symbol{
-  z-index:2;
-  font-size:36px;
-  color:#477e32;
+  z-index:2;font-size:36px;color:#477e32;
   animation:pulse 1s ease-in-out infinite alternate;
 }
 @keyframes pulse{to{transform:scale(1.15);opacity:.6}}
 .scan-progress{
-  height:9px;
-  border:1px solid var(--ink);
-  background:#e9eee8;
-  border-radius:20px;
-  overflow:hidden;
+  height:9px;border:1px solid var(--ink);
+  background:#e9eee8;border-radius:20px;overflow:hidden;
 }
 .scan-progress-fill{
-  width:0;height:100%;
-  background:var(--green);
+  width:0;height:100%;background:var(--green);
   transition:width .08s linear;
 }
 .scan-meta{
   display:flex;justify-content:space-between;
-  margin:9px 0 15px;
-  font:11px var(--mono);
-  color:#64736a;
+  margin:9px 0 15px;font:11px var(--mono);color:#64736a;
 }
 .terminal{
-  background:#18231c;
-  color:#b8f98a;
-  border-radius:11px;
-  padding:13px;
-  min-height:90px;
-  max-height:115px;
-  overflow:auto;
+  background:#18231c;color:#b8f98a;
+  border-radius:11px;padding:13px;
+  min-height:90px;max-height:115px;overflow:auto;
   font:10px/1.8 var(--mono);
 }
 .terminal-line{display:block}
 .terminal-line:before{content:"> ";color:var(--cyan)}
-
 @media(max-width:900px){
   .workspace{grid-template-columns:1fr}
   .side-panel{position:static}
-  .endpoint-list{grid-template-columns:repeat(2,minmax(0,1fr))}
   .hero{grid-template-columns:1fr .7fr}
 }
 @media(max-width:650px){
   .app{padding:17px}
   .topbar{margin-bottom:27px}
   .brand-name{font-size:22px}
-  .top-status{font-size:11px;padding:8px 11px}
+  .top-status{font-size:10px;padding:8px 11px}
   .hero{grid-template-columns:1fr;margin-bottom:24px}
   .hero-title{font-size:51px;letter-spacing:-3px}
   .hero-art{min-height:145px}
@@ -656,7 +532,6 @@ button:focus-visible,input:focus-visible{
   .search-wrap{max-width:none}
   .workspace-content,.code-view{min-height:390px}
   .preview-wrap{height:500px}
-  .endpoint-list{grid-template-columns:1fr}
   .footer{flex-direction:column}
 }
 </style>
@@ -665,178 +540,173 @@ button:focus-visible,input:focus-visible{
 <body>
 <div class="app">
 
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-mark"><i class="fa-solid fa-terminal"></i></div>
-      <div class="brand-name">INSPECT<span>RA</span></div>
-    </div>
-    <div class="top-status">
-      <span class="status-dot"></span>
-      INSPECTION SYSTEM READY
-    </div>
-  </header>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark"><i class="fa-solid fa-terminal"></i></div>
+    <div class="brand-name">INSPECT<span>RA</span></div>
+  </div>
+  <div class="top-status">
+    <span class="status-dot" id="systemDot"></span>
+    <span id="systemStatus">SYSTEM READY</span>
+  </div>
+</header>
 
-  <section class="hero">
-    <div>
-      <h1 class="hero-title">Explore<br>the <span class="marker">source.</span></h1>
-      <p class="hero-desc">
-        Inspect struktur HTML dari halaman web publik melalui satu workspace.
-        Masukkan URL, jalankan pemeriksaan, lalu lihat source dan preview.
-      </p>
+<section class="hero">
+  <div>
+    <h1 class="hero-title">Explore<br>the <span class="marker">source.</span></h1>
+    <p class="hero-desc">
+      Inspect struktur HTML halaman web publik melalui satu workspace.
+      Masukkan URL, jalankan pemeriksaan, lalu lihat source dan preview.
+    </p>
+  </div>
+  <div class="hero-art">
+    <div class="art-top"><i></i><i></i><i></i></div>
+    <div class="art-code">
+      <div><span class="a">const</span> inspect = <span class="b">async</span> () =&gt; {</div>
+      <div>&nbsp;&nbsp;<span class="a">return</span> website.source;</div>
+      <div>};</div>
+      <div><span class="c">// public HTML inspection</span></div>
+      <div><span class="a">system</span>.status = <span class="b">"ready"</span>;</div>
     </div>
-    <div class="hero-art">
-      <div class="art-top"><i></i><i></i><i></i></div>
-      <div class="art-code">
-        <div><span class="a">const</span> inspect = <span class="b">async</span> () =&gt; {</div>
-        <div>&nbsp;&nbsp;<span class="a">return</span> website.source;</div>
-        <div>};</div>
-        <div><span class="c">// public HTML inspection</span></div>
-        <div><span class="a">system</span>.status = <span class="b">"ready"</span>;</div>
-      </div>
-      <div class="art-cube"></div>
+    <div class="art-cube"></div>
+  </div>
+</section>
+
+<main class="workspace">
+<div class="main-column">
+
+<section class="panel fetch-panel">
+  <div class="section-heading">
+    <h2>Website Inspector</h2>
+    <span class="heading-tag">PUBLIC HTML</span>
+  </div>
+  <form class="url-row" id="inspectForm">
+    <div class="url-wrap">
+      <i class="fa-solid fa-link"></i>
+      <input class="url-input" id="urlInput" type="text"
+        placeholder="https://example.com" autocomplete="url"
+        spellcheck="false" required>
     </div>
-  </section>
+    <button class="inspect-btn" id="inspectBtn" type="submit">
+      <i class="fa-solid fa-radar"></i> Inspect Website
+    </button>
+  </form>
+  <p class="helper">
+    <i class="fa-solid fa-shield-halved"></i>
+    Mengambil HTML publik melalui backend INSPECTRA. Akses situs yang membutuhkan login atau menolak request otomatis tidak dijamin.
+  </p>
+</section>
 
-  <main class="workspace">
-    <div class="main-column">
+<section class="panel result-panel">
+  <div class="result-top">
+    <div class="result-title">
+      <i class="fa-solid fa-code"></i> Inspection Workspace
+    </div>
+    <div class="result-actions">
+      <button class="small-btn" id="copyBtn" disabled>
+        <i class="fa-regular fa-copy"></i> Copy
+      </button>
+      <button class="small-btn" id="downloadBtn" disabled>
+        <i class="fa-solid fa-download"></i> Download
+      </button>
+      <button class="small-btn" id="refreshBtn" disabled>
+        <i class="fa-solid fa-rotate"></i> Refresh
+      </button>
+      <button class="small-btn" id="fullscreenBtn" disabled>
+        <i class="fa-solid fa-expand"></i> Fullscreen
+      </button>
+    </div>
+  </div>
 
-      <section class="panel fetch-panel">
-        <div class="section-heading">
-          <h2>Website Inspector</h2>
-          <span class="heading-tag">PUBLIC HTML</span>
+  <div class="tabs">
+    <button class="tab active" data-tab="source">
+      <i class="fa-solid fa-code"></i> Source
+    </button>
+    <button class="tab" data-tab="preview">
+      <i class="fa-regular fa-window-maximize"></i> Preview
+    </button>
+  </div>
+
+  <div class="workspace-content">
+    <div id="sourceTab">
+      <div class="source-toolbar">
+        <label><i class="fa-solid fa-file-code"></i> HTML DOCUMENT</label>
+        <div class="search-wrap">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input class="search-input" id="sourceSearch"
+            placeholder="Search in source...">
         </div>
-
-        <form class="url-row" id="inspectForm">
-          <div class="url-wrap">
-            <i class="fa-solid fa-link"></i>
-            <input
-              class="url-input"
-              id="urlInput"
-              type="text"
-              placeholder="https://example.com"
-              autocomplete="url"
-              spellcheck="false"
-              required
-            >
-          </div>
-          <button class="inspect-btn" id="inspectBtn" type="submit">
-            <i class="fa-solid fa-radar"></i>
-            Inspect Website
-          </button>
-        </form>
-
-        <p class="helper">
-          <i class="fa-solid fa-shield-halved"></i>
-          Hanya untuk halaman publik. Hasil bergantung pada ketersediaan endpoint dan kebijakan situs tujuan.
-        </p>
-      </section>
-
-      <section class="panel result-panel">
-        <div class="result-top">
-          <div class="result-title">
-            <i class="fa-solid fa-code"></i>
-            Inspection Workspace
-          </div>
-          <div class="result-actions">
-            <button class="small-btn" id="copyBtn" disabled>
-              <i class="fa-regular fa-copy"></i> Copy
-            </button>
-            <button class="small-btn" id="downloadBtn" disabled>
-              <i class="fa-solid fa-download"></i> Download
-            </button>
-            <button class="small-btn" id="refreshBtn" disabled>
-              <i class="fa-solid fa-rotate"></i> Refresh
-            </button>
-            <button class="small-btn" id="fullscreenBtn" disabled>
-              <i class="fa-solid fa-expand"></i> Fullscreen
-            </button>
-          </div>
+      </div>
+      <div id="codeView" class="code-view" style="display:none">
+        <div class="line-numbers" id="lineNumbers"></div>
+        <pre class="code-content" id="codeContent"></pre>
+      </div>
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">
+          <i class="fa-solid fa-magnifying-glass-chart"></i>
         </div>
-
-        <div class="tabs">
-          <button class="tab active" data-tab="source">
-            <i class="fa-solid fa-code"></i> Source
-          </button>
-          <button class="tab" data-tab="preview">
-            <i class="fa-regular fa-window-maximize"></i> Preview
-          </button>
-        </div>
-
-        <div class="workspace-content">
-          <div id="sourceTab">
-            <div class="source-toolbar">
-              <label><i class="fa-solid fa-file-code"></i> HTML DOCUMENT</label>
-              <div class="search-wrap">
-                <i class="fa-solid fa-magnifying-glass"></i>
-                <input class="search-input" id="sourceSearch" placeholder="Search in source...">
-              </div>
-            </div>
-            <div id="codeView" class="code-view" style="display:none">
-              <div class="line-numbers" id="lineNumbers"></div>
-              <pre class="code-content" id="codeContent"></pre>
-            </div>
-            <div class="empty-state" id="emptyState">
-              <div class="empty-icon"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
-              <h3>Ready to inspect</h3>
-              <p>Masukkan alamat website publik untuk mulai memeriksa source HTML.</p>
-            </div>
-          </div>
-
-          <div id="previewTab" style="display:none">
-            <div class="preview-wrap">
-              <div class="preview-bar">
-                <span></span><span></span><span></span>
-                <small id="previewAddress">PREVIEW WINDOW</small>
-              </div>
-              <iframe
-                id="previewFrame"
-                class="preview-frame"
-                title="Website preview"
-                sandbox="allow-scripts allow-forms"
-                referrerpolicy="no-referrer"
-              ></iframe>
-            </div>
-          </div>
-        </div>
-      </section>
+        <h3>Ready to inspect</h3>
+        <p>Masukkan alamat website publik untuk mulai memeriksa source HTML.</p>
+      </div>
     </div>
 
-    <aside class="panel side-panel">
-      <h2 class="side-title">System Overview</h2>
+    <div id="previewTab" style="display:none">
+      <div class="preview-wrap">
+        <div class="preview-bar">
+          <span></span><span></span><span></span>
+          <small id="previewAddress">PREVIEW WINDOW</small>
+        </div>
+        <iframe id="previewFrame" class="preview-frame"
+          title="Website preview"
+          sandbox="allow-scripts allow-forms"
+          referrerpolicy="no-referrer"></iframe>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
 
-      <div class="stat-card">
-        <div class="stat-label">Inspection status</div>
-        <div class="stat-value" id="statusValue">READY <span>●</span></div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Source size</div>
-        <div class="stat-value" id="sizeValue">0 <span>bytes</span></div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">HTML lines</div>
-        <div class="stat-value" id="lineValue">0 <span>lines</span></div>
-      </div>
+<aside class="panel side-panel">
+  <h2 class="side-title">System Overview</h2>
 
-      <div class="endpoint-heading">
-        <h3>Available Endpoints</h3>
-        <span class="endpoint-count">07 NODES</span>
-      </div>
-      <div class="endpoint-list" id="endpointList"></div>
+  <div class="stat-card">
+    <div class="stat-label">Inspection status</div>
+    <div class="stat-value" id="statusValue">READY <span>●</span></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Source size</div>
+    <div class="stat-value" id="sizeValue">0 <span>bytes</span></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">HTML lines</div>
+    <div class="stat-value" id="lineValue">0 <span>lines</span></div>
+  </div>
 
-      <div class="history-heading">
-        <h3>Recent History</h3>
-        <button class="clear-history" id="clearHistory">Clear</button>
-      </div>
-      <div class="history-list" id="historyList">
-        <div class="history-empty">Belum ada riwayat inspeksi.</div>
-      </div>
-    </aside>
-  </main>
+  <div class="endpoint-heading">
+    <h3>Backend Endpoint</h3>
+    <span class="endpoint-count">01 NODE</span>
+  </div>
+  <div class="endpoint-list">
+    <div class="endpoint-item" id="endpoint-0">
+      <i class="fa-solid fa-circle-dot"></i>
+      <span>INSPECTRA Vercel API</span>
+    </div>
+  </div>
 
-  <footer class="footer">
-    <strong>© RansVelt Project AI</strong>
-    <div class="footer-right">INSPECTRA / WEB SOURCE INSPECTOR</div>
-  </footer>
+  <div class="history-heading">
+    <h3>Recent History</h3>
+    <button class="clear-history" id="clearHistory">Clear</button>
+  </div>
+  <div class="history-list" id="historyList">
+    <div class="history-empty">Belum ada riwayat inspeksi.</div>
+  </div>
+</aside>
+</main>
+
+<footer class="footer">
+  <strong>© RansVelt Project AI</strong>
+  <div class="footer-right">INSPECTRA / WEB SOURCE INSPECTOR</div>
+</footer>
 </div>
 
 <div class="scan-overlay" id="scanOverlay">
@@ -866,48 +736,14 @@ button:focus-visible,input:focus-visible{
 <script>
 "use strict";
 
-/* =========================================
-   INSPECTRA CONFIGURATION
-========================================= */
+/* =====================================
+   CONFIGURATION
+===================================== */
 
-const ENDPOINTS = [
-  {
-    name: "CORS.dev",
-    build: url => `https://proxy.cors.dev/${url}`
-  },
-  {
-    name: "Alcove Proxy",
-    build: url => `https://proxy.alcove.tools?url=${encodeURIComponent(url)}`
-  },
-  {
-    name: "CORSProxy.dev",
-    build: url => `https://corsproxy.dev/?url=${encodeURIComponent(url)}`
-  },
-  {
-    name: "X2U Proxy",
-    build: url => `https://cors.x2u.in/${url}`
-  },
-  {
-    name: "Workers Test",
-    build: url => `https://test.cors.workers.dev/?${url}`
-  },
-  {
-    name: "TheBugging API",
-    build: url => `https://api.thebugging.com/cors-proxy?url=${encodeURIComponent(url)}`
-  },
-  {
-    name: "AllOrigins",
-    build: url => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`
-  }
-];
-
-const REQUEST_TIMEOUT = 6500;
+const API_PATH = "/api/inspect";
+const HISTORY_KEY = "inspectra_history_v2";
 const MIN_SCAN_DURATION = 5000;
-const HISTORY_KEY = "inspectra_history_v1";
-
-/* =========================================
-   DOM REFERENCES
-========================================= */
+const REQUEST_TIMEOUT = 25000;
 
 const $ = id => document.getElementById(id);
 
@@ -934,22 +770,17 @@ const downloadBtn = $("downloadBtn");
 const refreshBtn = $("refreshBtn");
 const fullscreenBtn = $("fullscreenBtn");
 
-const statusValue = $("statusValue");
-const sizeValue = $("sizeValue");
-const lineValue = $("lineValue");
-
 let currentSource = "";
 let currentURL = "";
 let requestNumber = 0;
-let activeControllers = [];
+let activeController = null;
 let scanTimer = null;
 let scanStartedAt = 0;
 let scanLogs = [];
-let selectedEndpoint = -1;
 
-/* =========================================
-   UTILITIES
-========================================= */
+/* =====================================
+   HELPERS
+===================================== */
 
 function toast(message) {
   const element = $("toast");
@@ -959,7 +790,7 @@ function toast(message) {
   clearTimeout(toast.timer);
   toast.timer = setTimeout(() => {
     element.classList.remove("show");
-  }, 2600);
+  }, 2700);
 }
 
 function formatBytes(bytes) {
@@ -993,128 +824,74 @@ function normalizeURL(value) {
     throw new Error("Alamat URL tidak valid.");
   }
 
-  if (isPrivateHost(parsed.hostname)) {
-    throw new Error("Alamat lokal atau jaringan privat tidak didukung.");
-  }
-
   return parsed.href;
 }
 
-function isPrivateHost(hostname) {
-  const host = hostname.toLowerCase().replace(/^\[|\]$/g, "");
-
-  const blockedNames = [
-    "localhost",
-    "localhost.localdomain",
-    "metadata.google.internal",
-    "metadata.google"
-  ];
-
-  if (blockedNames.includes(host)) return true;
-  if (host.endsWith(".local")) return true;
-  if (host.endsWith(".internal")) return true;
-
-  const ipv4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
-
-  if (ipv4) {
-    const [a,b,c,d] = ipv4.slice(1).map(Number);
-
-    if ([a,b,c,d].some(n => n > 255)) return true;
-
-    return (
-      a === 10 ||
-      a === 127 ||
-      a === 0 ||
-      (a === 169 && b === 254) ||
-      (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && b === 168) ||
-      (a === 100 && b >= 64 && b <= 127) ||
-      (a === 192 && b === 0 && c === 0) ||
-      (a >= 224)
-    );
-  }
-
-  if (host.includes(":")) {
-    return (
-      host === "::1" ||
-      host === "::" ||
-      host.startsWith("fc") ||
-      host.startsWith("fd") ||
-      host.startsWith("fe80")
-    );
-  }
-
-  return false;
+function escapeHTML(value) {
+  return value.replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
 }
 
-function looksLikeHTML(text) {
-  const sample = text.trim().slice(0, 3000).toLowerCase();
+/* =====================================
+   BACKEND STATUS
+===================================== */
 
-  return (
-    sample.includes("<!doctype html") ||
-    sample.includes("<html") ||
-    sample.includes("<head") ||
-    sample.includes("<body") ||
-    sample.includes("<title") ||
-    sample.includes("<script") ||
-    sample.includes("<div")
-  );
-}
+function setBackendState(state) {
+  const item = $("endpoint-0");
+  const icon = item.querySelector("i");
 
-/* =========================================
-   ENDPOINT DISPLAY
-========================================= */
-
-function renderEndpoints() {
-  $("endpointList").innerHTML = "";
-
-  ENDPOINTS.forEach((endpoint, index) => {
-    const item = document.createElement("div");
-    item.className = "endpoint-item";
-    item.id = "endpoint-" + index;
-
-    const icon = document.createElement("i");
-    icon.className = "fa-solid fa-circle-dot";
-
-    const name = document.createElement("span");
-    name.textContent = endpoint.name;
-
-    item.append(icon, name);
-    $("endpointList").appendChild(item);
-  });
-}
-
-function setEndpointState(index, state) {
-  const element = $("endpoint-" + index);
-  if (!element) return;
-
-  element.classList.remove("active", "success", "failed");
-
-  const icon = element.querySelector("i");
+  item.classList.remove("active", "success", "failed");
 
   if (state === "active") {
-    element.classList.add("active");
+    item.classList.add("active");
     icon.className = "fa-solid fa-spinner fa-spin";
   } else if (state === "success") {
-    element.classList.add("success");
+    item.classList.add("success");
     icon.className = "fa-solid fa-circle-check";
   } else if (state === "failed") {
-    element.classList.add("failed");
+    item.classList.add("failed");
     icon.className = "fa-solid fa-circle-xmark";
   } else {
     icon.className = "fa-solid fa-circle-dot";
   }
 }
 
-function resetEndpointStates() {
-  ENDPOINTS.forEach((_, index) => {
-    setEndpointState(index, "idle");
-  });
+async function checkBackend() {
+  try {
+    const response = await fetch(
+      API_PATH + "?url=" + encodeURIComponent("https://example.com"),
+      {
+        method: "GET",
+        headers: { "Accept": "application/json" },
+        cache: "no-store"
+      }
+    );
+
+    if (!response.ok) throw new Error("Backend unavailable");
+
+    const data = await response.json();
+
+    if (!data.success) throw new Error(data.error || "Backend error");
+
+    $("systemStatus").textContent = "BACKEND ONLINE";
+    $("systemDot").style.background = "#73d43c";
+    return true;
+
+  } catch {
+    $("systemStatus").textContent = "BACKEND NOT VERIFIED";
+    $("systemDot").style.background = "#e6a13a";
+    return false;
+  }
 }
 
-/* =========================================
+/* =====================================
    SCAN ANIMATION
-========================================= */
+===================================== */
 
 function addLog(message) {
   scanLogs.push(message);
@@ -1145,24 +922,27 @@ function startScan() {
   terminal.innerHTML = "";
 
   addLog("INSPECTRA engine initialized");
-  addLog("Preparing public HTML request");
-  addLog("Checking available endpoints");
+  addLog("Preparing backend connection");
+  addLog("Sending public HTML request");
 
   clearInterval(scanTimer);
 
   scanTimer = setInterval(() => {
     const elapsed = Date.now() - scanStartedAt;
-    const progress = Math.min((elapsed / MIN_SCAN_DURATION) * 95, 95);
+    const progress = Math.min(
+      (elapsed / MIN_SCAN_DURATION) * 95,
+      95
+    );
 
     scanProgress.style.width = progress + "%";
     scanPercent.textContent = Math.floor(progress) + "%";
 
     if (elapsed > 1000) {
-      scanDetail.textContent = "Connecting to endpoints...";
+      scanDetail.textContent = "Connecting to Vercel...";
     }
 
     if (elapsed > 2200) {
-      scanDetail.textContent = "Checking HTML response...";
+      scanDetail.textContent = "Waiting for HTML response...";
     }
 
     if (elapsed > 3600) {
@@ -1190,209 +970,24 @@ function finishScan(success) {
   scanProgress.style.width = "100%";
   scanPercent.textContent = "100%";
   scanState.textContent = success ? "COMPLETED" : "FAILED";
+
   scanDetail.textContent = success
-    ? "Public HTML response received"
-    : "No compatible endpoint responded";
+    ? "HTML response received"
+    : "Inspection could not be completed";
 
   addLog(success
-    ? "Inspection completed successfully"
+    ? "Inspection completed"
     : "Inspection failed"
   );
 
   setTimeout(() => {
     scanOverlay.classList.remove("show");
-  }, 350);
+  }, 400);
 }
 
-/* =========================================
-   FETCH ENGINE
-========================================= */
-
-async function fetchEndpoint(endpoint, index, url, requestId) {
-  const controller = new AbortController();
-  activeControllers.push(controller);
-
-  const timeout = setTimeout(() => {
-    controller.abort();
-  }, REQUEST_TIMEOUT);
-
-  setEndpointState(index, "active");
-  addLog("Trying endpoint: " + endpoint.name);
-
-  try {
-    const response = await fetch(endpoint.build(url), {
-      method: "GET",
-      signal: controller.signal,
-      headers: {
-        "Accept": "text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.8"
-      },
-      cache: "no-store",
-      redirect: "follow"
-    });
-
-    if (!response.ok) {
-      throw new Error("HTTP " + response.status);
-    }
-
-    const text = await response.text();
-
-    if (!text || !looksLikeHTML(text)) {
-      throw new Error("Response bukan HTML yang dikenali");
-    }
-
-    if (requestId !== requestNumber) {
-      throw new Error("Request dibatalkan");
-    }
-
-    setEndpointState(index, "success");
-    addLog("HTML received from " + endpoint.name);
-
-    return {
-      source: text,
-      endpoint: endpoint.name,
-      index
-    };
-
-  } catch (error) {
-    setEndpointState(index, "failed");
-
-    if (error.name === "AbortError") {
-      addLog(endpoint.name + " timed out");
-    } else {
-      addLog(endpoint.name + " unavailable");
-    }
-
-    throw error;
-
-  } finally {
-    clearTimeout(timeout);
-  }
-}
-
-async function fetchWithFallback(url, requestId) {
-  const attempts = ENDPOINTS.map((endpoint, index) =>
-    fetchEndpoint(endpoint, index, url, requestId)
-  );
-
-  try {
-    const result = await Promise.any(attempts);
-
-    if (requestId !== requestNumber) {
-      throw new Error("Request sudah digantikan.");
-    }
-
-    activeControllers.forEach(controller => controller.abort());
-    return result;
-
-  } catch {
-    throw new Error(
-      "Semua endpoint gagal. Coba lagi atau periksa apakah website mengizinkan akses publik."
-    );
-  }
-}
-
-function abortPreviousRequests() {
-  activeControllers.forEach(controller => {
-    try { controller.abort(); } catch {}
-  });
-
-  activeControllers = [];
-}
-
-/* =========================================
-   SOURCE RENDERING
-========================================= */
-
-function escapeHTML(value) {
-  return value.replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[char]);
-}
-
-function renderSource(source) {
-  currentSource = source;
-
-  const lines = source.split("\n");
-
-  lineNumbers.textContent = lines
-    .map((_, index) => index + 1)
-    .join("\n");
-
-  codeContent.textContent = source;
-
-  codeView.style.display = "flex";
-  emptyState.style.display = "none";
-
-  $("sourceSearch").value = "";
-
-  sizeValue.innerHTML = formatBytes(
-    new Blob([source]).size
-  ) + " <span>bytes</span>";
-
-  lineValue.innerHTML = lines.length + " <span>lines</span>";
-
-  copyBtn.disabled = false;
-  downloadBtn.disabled = false;
-  refreshBtn.disabled = false;
-  fullscreenBtn.disabled = false;
-}
-
-function applySearch() {
-  if (!currentSource) return;
-
-  const query = $("sourceSearch").value.trim();
-
-  if (!query) {
-    codeContent.textContent = currentSource;
-    return;
-  }
-
-  const escaped = escapeHTML(currentSource);
-  const escapedQuery = escapeHTML(query);
-
-  const parts = escaped.split(new RegExp(
-    "(" + escapedQuery.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")",
-    "gi"
-  ));
-
-  codeContent.innerHTML = parts.map(part => {
-    if (part.toLowerCase() === escapedQuery.toLowerCase()) {
-      return "<mark>" + part + "</mark>";
-    }
-    return part;
-  }).join("");
-}
-
-/* =========================================
-   PREVIEW
-========================================= */
-
-function buildPreview(source, baseURL) {
-  const baseTag = `<base href="${escapeHTML(baseURL)}">`;
-
-  if (/<head[\s>]/i.test(source)) {
-    return source.replace(/<head([^>]*)>/i, match => {
-      return match + baseTag;
-    });
-  }
-
-  return baseTag + source;
-}
-
-function renderPreview(source, baseURL) {
-  const previewHTML = buildPreview(source, baseURL);
-
-  previewFrame.srcdoc = previewHTML;
-  previewAddress.textContent = new URL(baseURL).hostname;
-}
-
-/* =========================================
+/* =====================================
    HISTORY
-========================================= */
+===================================== */
 
 function getHistory() {
   try {
@@ -1405,13 +1000,14 @@ function getHistory() {
 
 function saveHistory(url) {
   const history = getHistory().filter(item => item !== url);
-
   history.unshift(url);
 
-  localStorage.setItem(
-    HISTORY_KEY,
-    JSON.stringify(history.slice(0, 7))
-  );
+  try {
+    localStorage.setItem(
+      HISTORY_KEY,
+      JSON.stringify(history.slice(0, 8))
+    );
+  } catch {}
 
   renderHistory();
 }
@@ -1432,6 +1028,7 @@ function renderHistory() {
 
   history.forEach(url => {
     const button = document.createElement("button");
+
     button.className = "history-item";
     button.type = "button";
     button.textContent = url;
@@ -1446,9 +1043,181 @@ function renderHistory() {
   });
 }
 
-/* =========================================
-   MAIN INSPECTION
-========================================= */
+/* =====================================
+   SOURCE VIEW
+===================================== */
+
+function renderSource(source) {
+  currentSource = source;
+
+  const lines = source.split("\n");
+
+  lineNumbers.textContent = lines
+    .map((_, index) => index + 1)
+    .join("\n");
+
+  codeContent.textContent = source;
+
+  codeView.style.display = "flex";
+  emptyState.style.display = "none";
+
+  $("sourceSearch").value = "";
+
+  sizeValue.innerHTML =
+    formatBytes(new Blob([source]).size) +
+    " <span>bytes</span>";
+
+  lineValue.innerHTML =
+    lines.length + " <span>lines</span>";
+
+  copyBtn.disabled = false;
+  downloadBtn.disabled = false;
+  refreshBtn.disabled = false;
+  fullscreenBtn.disabled = false;
+}
+
+function applySearch() {
+  if (!currentSource) return;
+
+  const query = $("sourceSearch").value.trim();
+
+  if (!query) {
+    codeContent.textContent = currentSource;
+    return;
+  }
+
+  const escapedQuery = escapeHTML(query);
+  const escapedSource = escapeHTML(currentSource);
+
+  const safePattern = escapedQuery.replace(
+    /[.*+?^${}()|[\]\\]/g,
+    "\\$&"
+  );
+
+  const parts = escapedSource.split(
+    new RegExp("(" + safePattern + ")", "gi")
+  );
+
+  codeContent.innerHTML = parts.map(part => {
+    if (part.toLowerCase() === escapedQuery.toLowerCase()) {
+      return "<mark>" + part + "</mark>";
+    }
+    return part;
+  }).join("");
+}
+
+/* =====================================
+   PREVIEW
+===================================== */
+
+function buildPreview(source, baseURL) {
+  const safeBase = escapeHTML(baseURL);
+  const baseTag = `<base href="${safeBase}">`;
+
+  if (/<head[\s>]/i.test(source)) {
+    return source.replace(/<head([^>]*)>/i, match => {
+      return match + baseTag;
+    });
+  }
+
+  return baseTag + source;
+}
+
+function renderPreview(source, baseURL) {
+  previewFrame.srcdoc = buildPreview(source, baseURL);
+
+  try {
+    previewAddress.textContent = new URL(baseURL).hostname;
+  } catch {
+    previewAddress.textContent = "PREVIEW WINDOW";
+  }
+}
+
+/* =====================================
+   BACKEND REQUEST
+===================================== */
+
+async function requestSource(url, requestId) {
+  if (activeController) {
+    activeController.abort();
+  }
+
+  const controller = new AbortController();
+  activeController = controller;
+
+  const timeout = setTimeout(() => {
+    controller.abort();
+  }, REQUEST_TIMEOUT);
+
+  setBackendState("active");
+  addLog("Connecting to INSPECTRA API");
+
+  try {
+    const endpoint =
+      API_PATH + "?url=" + encodeURIComponent(url);
+
+    const response = await fetch(endpoint, {
+      method: "GET",
+      headers: {
+        "Accept": "application/json"
+      },
+      cache: "no-store",
+      signal: controller.signal
+    });
+
+    let result;
+
+    try {
+      result = await response.json();
+    } catch {
+      throw new Error(
+        "Backend tidak mengembalikan JSON. Periksa deployment Vercel."
+      );
+    }
+
+    if (requestId !== requestNumber) {
+      throw new Error("Request dibatalkan.");
+    }
+
+    if (!response.ok || !result.success) {
+      throw new Error(
+        result.error || "Backend gagal mengambil website."
+      );
+    }
+
+    if (typeof result.source !== "string") {
+      throw new Error("Data source dari backend tidak valid.");
+    }
+
+    setBackendState("success");
+    addLog("HTML source received");
+
+    return {
+      source: result.source,
+      finalURL: result.finalURL || url
+    };
+
+  } catch (error) {
+    setBackendState("failed");
+
+    if (error.name === "AbortError") {
+      throw new Error("Request timeout atau dibatalkan.");
+    }
+
+    throw error;
+
+  } finally {
+    clearTimeout(timeout);
+
+    if (activeController === controller) {
+      activeController = null;
+    }
+  }
+}
+
+/* =====================================
+   INSPECT WEBSITE
+===================================== */
 
 async function inspectWebsite() {
   let url;
@@ -1463,13 +1232,16 @@ async function inspectWebsite() {
   requestNumber++;
   const requestId = requestNumber;
 
-  abortPreviousRequests();
-  resetEndpointStates();
+  if (activeController) {
+    activeController.abort();
+    activeController = null;
+  }
 
   currentURL = url;
 
   inspectBtn.disabled = true;
-  inspectBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Inspecting';
+  inspectBtn.innerHTML =
+    '<i class="fa-solid fa-spinner fa-spin"></i> Inspecting';
 
   statusValue.innerHTML = "SCANNING <span>●</span>";
 
@@ -1478,7 +1250,7 @@ async function inspectWebsite() {
   let success = false;
 
   try {
-    const result = await fetchWithFallback(url, requestId);
+    const result = await requestSource(url, requestId);
 
     if (requestId !== requestNumber) return;
 
@@ -1487,16 +1259,16 @@ async function inspectWebsite() {
     if (requestId !== requestNumber) return;
 
     renderSource(result.source);
-    renderPreview(result.source, url);
+    renderPreview(result.source, result.finalURL);
 
-    saveHistory(url);
+    currentURL = result.finalURL;
+    saveHistory(result.finalURL);
 
     statusValue.innerHTML = "COMPLETED <span>●</span>";
 
-    success = true;
-
     addLog("Source rendered in workspace");
 
+    success = true;
     toast("Website berhasil diperiksa.");
 
   } catch (error) {
@@ -1507,22 +1279,24 @@ async function inspectWebsite() {
     if (requestId !== requestNumber) return;
 
     statusValue.innerHTML = "FAILED <span>●</span>";
+    toast(error.message || "Gagal mengambil HTML.");
 
-    toast(error.message || "Gagal mengambil source website.");
+    addLog(error.message || "Request failed");
 
   } finally {
     if (requestId === requestNumber) {
       finishScan(success);
 
       inspectBtn.disabled = false;
-      inspectBtn.innerHTML = '<i class="fa-solid fa-radar"></i> Inspect Website';
+      inspectBtn.innerHTML =
+        '<i class="fa-solid fa-radar"></i> Inspect Website';
     }
   }
 }
 
-/* =========================================
-   TAB NAVIGATION
-========================================= */
+/* =====================================
+   TABS
+===================================== */
 
 document.querySelectorAll(".tab").forEach(tab => {
   tab.addEventListener("click", () => {
@@ -1540,9 +1314,9 @@ document.querySelectorAll(".tab").forEach(tab => {
   });
 });
 
-/* =========================================
-   ACTION BUTTONS
-========================================= */
+/* =====================================
+   BUTTON ACTIONS
+===================================== */
 
 form.addEventListener("submit", event => {
   event.preventDefault();
@@ -1558,7 +1332,7 @@ copyBtn.addEventListener("click", async () => {
     await navigator.clipboard.writeText(currentSource);
     toast("HTML source berhasil disalin.");
   } catch {
-    toast("Clipboard tidak tersedia di browser ini.");
+    toast("Clipboard tidak tersedia.");
   }
 });
 
@@ -1579,9 +1353,9 @@ downloadBtn.addEventListener("click", () => {
   link.click();
   link.remove();
 
-  URL.revokeObjectURL(objectURL);
+  setTimeout(() => URL.revokeObjectURL(objectURL), 1000);
 
-  toast("File HTML berhasil diunduh.");
+  toast("HTML berhasil diunduh.");
 });
 
 refreshBtn.addEventListener("click", () => {
@@ -1603,7 +1377,7 @@ fullscreenBtn.addEventListener("click", async () => {
       await document.exitFullscreen();
     }
   } catch {
-    toast("Fullscreen tidak didukung browser.");
+    toast("Fullscreen tidak didukung.");
   }
 });
 
@@ -1613,25 +1387,17 @@ $("clearHistory").addEventListener("click", () => {
   toast("Riwayat dihapus.");
 });
 
-/* =========================================
-   INITIALIZATION
-========================================= */
+/* =====================================
+   INIT
+===================================== */
 
-renderEndpoints();
 renderHistory();
-
-urlInput.addEventListener("keydown", event => {
-  if (event.key === "Escape") {
-    urlInput.blur();
-  }
-});
+checkBackend();
 
 window.addEventListener("beforeunload", () => {
-  abortPreviousRequests();
+  if (activeController) activeController.abort();
   clearInterval(scanTimer);
 });
-
 </script>
 </body>
 </html>
-{
