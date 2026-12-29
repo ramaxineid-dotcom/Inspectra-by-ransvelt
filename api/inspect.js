@@ -1,51 +1,99 @@
 
-const MAX_SIZE = 3 * 1024 * 1024;
+const dns = require("node:dns").promises;
+const net = require("node:net");
+
+const MAX_SIZE = 4 * 1024 * 1024;
 const TIMEOUT = 15000;
 const MAX_REDIRECTS = 5;
 
-function isBlockedHost(host) {
-  host = host.toLowerCase().replace(/^\[|\]$/g, "");
+const TYPES = {
+  html: ["text/html"],
+  htm: ["text/html"],
+  css: ["text/css"],
+  js: ["text/javascript", "application/javascript", "application/x-javascript"],
+  mjs: ["text/javascript", "application/javascript"],
+  cjs: ["text/javascript", "application/javascript"],
+  json: ["application/json", "text/json"],
+  map: ["application/json", "text/json"],
+  xml: ["application/xml", "text/xml"],
+  svg: ["image/svg+xml"],
+  txt: ["text/plain"],
+  md: ["text/markdown", "text/plain"],
+  yaml: ["text/yaml", "application/yaml", "text/plain"],
+  yml: ["text/yaml", "application/yaml", "text/plain"],
+  csv: ["text/csv", "text/plain"],
+  ini: ["text/plain"],
+  conf: ["text/plain"],
+  config: ["text/plain", "application/json", "application/xml"],
+  php: ["text/plain", "application/x-httpd-php"],
+  py: ["text/plain"],
+  java: ["text/plain"],
+  c: ["text/plain"],
+  cpp: ["text/plain"],
+  h: ["text/plain"],
+  cs: ["text/plain"],
+  go: ["text/plain"],
+  rs: ["text/plain"],
+  rb: ["text/plain"],
+  sh: ["text/plain"],
+  sql: ["text/plain"],
+  toml: ["text/plain"],
+  graphql: ["text/plain"],
+  vue: ["text/plain"],
+  ts: ["text/plain"],
+  tsx: ["text/plain"],
+  jsx: ["text/plain"],
+  svelte: ["text/plain"],
+  env: ["text/plain"],
+  properties: ["text/plain"],
+  log: ["text/plain"]
+};
 
-  if (
-    host === "localhost" ||
-    host.endsWith(".localhost") ||
-    host.endsWith(".local") ||
-    host.endsWith(".internal")
-  ) return true;
+function getExtension(url) {
+  const pathname = new URL(url).pathname;
+  const name = pathname.split("/").pop() || "";
+  const dot = name.lastIndexOf(".");
+  return dot >= 0 ? name.slice(dot + 1).toLowerCase() : "";
+}
 
-  // Blokir IP lokal dan jaringan privat IPv4.
-  const ip = host.match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)$/);
+function isPrivateIP(ip) {
+  const family = net.isIP(ip);
 
-  if (ip) {
-    const [a, b, c, d] = ip.slice(1).map(Number);
-
-    if ([a, b, c, d].some(n => n > 255)) return true;
-
+  if (family === 4) {
+    const p = ip.split(".").map(Number);
     return (
-      a === 0 ||
-      a === 10 ||
-      a === 127 ||
-      a >= 224 ||
-      (a === 169 && b === 254) ||
-      (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && b === 168) ||
-      (a === 100 && b >= 64 && b <= 127)
+      p[0] === 0 ||
+      p[0] === 10 ||
+      p[0] === 127 ||
+      (p[0] === 169 && p[1] === 254) ||
+      (p[0] === 172 && p[1] >= 16 && p[1] <= 31) ||
+      (p[0] === 192 && p[1] === 168) ||
+      (p[0] === 100 && p[1] >= 64 && p[1] <= 127) ||
+      p[0] >= 224
     );
   }
 
-  // Blokir alamat IPv6 lokal.
-  if (
-    host === "::" ||
-    host === "::1" ||
-    host.startsWith("fc") ||
-    host.startsWith("fd") ||
-    host.startsWith("fe80")
-  ) return true;
+  if (family === 6) {
+    const normalized = ip.toLowerCase();
+    return (
+      normalized === "::1" ||
+      normalized === "::" ||
+      normalized.startsWith("fc") ||
+      normalized.startsWith("fd") ||
+      normalized.startsWith("fe8") ||
+      normalized.startsWith("fe9") ||
+      normalized.startsWith("fea") ||
+      normalized.startsWith("feb") ||
+      normalized.startsWith("::ffff:127.") ||
+      normalized.startsWith("::ffff:10.") ||
+      normalized.startsWith("::ffff:192.168.")
+    );
+  }
 
-  return false;
+  return true;
 }
 
-function validateURL(value) {
+async function validateURL(value) {
   let url;
 
   try {
@@ -59,162 +107,213 @@ function validateURL(value) {
   }
 
   if (url.username || url.password) {
-    throw new Error("URL dengan kredensial tidak didukung.");
+    throw new Error("URL dengan kredensial tidak diizinkan.");
   }
 
-  if (isBlockedHost(url.hostname)) {
-    throw new Error("Alamat lokal atau privat tidak diizinkan.");
+  const host = url.hostname.toLowerCase();
+
+  if (
+    host === "localhost" ||
+    host.endsWith(".localhost") ||
+    host.endsWith(".local") ||
+    host === "metadata.google.internal"
+  ) {
+    throw new Error("Alamat internal tidak diizinkan.");
+  }
+
+  if (net.isIP(host)) {
+    if (isPrivateIP(host)) throw new Error("Alamat IP internal diblokir.");
+  } else {
+    const records = await dns.lookup(host, { all: true });
+
+    if (!records.length || records.some(r => isPrivateIP(r.address))) {
+      throw new Error("Host mengarah ke alamat internal atau tidak valid.");
+    }
   }
 
   return url;
 }
 
-async function readLimited(response) {
-  const reader = response.body.getReader();
-  const chunks = [];
-  let total = 0;
+function detectLanguage(url, contentType) {
+  const ext = getExtension(url);
 
-  while (true) {
-    const { done, value } = await reader.read();
+  const map = {
+    html: "html", htm: "html",
+    css: "css",
+    js: "javascript", mjs: "javascript", cjs: "javascript",
+    json: "json", map: "json",
+    xml: "xml", svg: "xml",
+    md: "markdown",
+    yaml: "yaml", yml: "yaml",
+    ts: "typescript", tsx: "typescript",
+    jsx: "javascript",
+    py: "python",
+    php: "php",
+    java: "java",
+    c: "c", cpp: "cpp", h: "c",
+    cs: "csharp",
+    go: "go",
+    rs: "rust",
+    rb: "ruby",
+    sh: "bash",
+    sql: "sql",
+    toml: "toml",
+    csv: "plaintext",
+    txt: "plaintext",
+    log: "plaintext",
+    ini: "ini",
+    conf: "plaintext",
+    config: "plaintext",
+    env: "bash",
+    properties: "properties"
+  };
 
-    if (done) break;
+  if (map[ext]) return map[ext];
 
-    total += value.byteLength;
+  if (contentType.includes("json")) return "json";
+  if (contentType.includes("html")) return "html";
+  if (contentType.includes("css")) return "css";
+  if (contentType.includes("javascript")) return "javascript";
+  if (contentType.includes("xml")) return "xml";
 
-    if (total > MAX_SIZE) {
-      await reader.cancel();
-      throw new Error("Ukuran HTML melebihi batas 3 MB.");
-    }
-
-    chunks.push(value);
-  }
-
-  const merged = new Uint8Array(total);
-  let offset = 0;
-
-  for (const chunk of chunks) {
-    merged.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-
-  return new TextDecoder("utf-8").decode(merged);
+  return "plaintext";
 }
 
-async function fetchPublicPage(initialURL) {
-  let target = validateURL(initialURL);
+function send(res, status, data) {
+  res.status(status).json(data);
+}
 
-  for (let attempt = 0; attempt <= MAX_REDIRECTS; attempt++) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), TIMEOUT);
+module.exports = async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Content-Type-Options", "nosniff");
 
-    try {
-      const response = await fetch(target.href, {
+  if (req.method !== "GET") {
+    return send(res, 405, {
+      success: false,
+      error: "Method tidak didukung."
+    });
+  }
+
+  const target = req.query.url;
+
+  if (!target || typeof target !== "string") {
+    return send(res, 400, {
+      success: false,
+      error: "Parameter URL wajib diisi."
+    });
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT);
+
+  try {
+    let current = target;
+    let response;
+
+    for (let i = 0; i <= MAX_REDIRECTS; i++) {
+      const checked = await validateURL(current);
+
+      response = await fetch(checked.toString(), {
         method: "GET",
         redirect: "manual",
         signal: controller.signal,
         headers: {
-          "User-Agent": "INSPECTRA-Public-HTML-Inspector/1.0",
-          "Accept": "text/html,application/xhtml+xml"
+          "User-Agent": "INSPECTRA/2.0 Public-Source-Inspector",
+          "Accept": "text/*, application/json, application/xml, image/svg+xml;q=0.9, */*;q=0.1"
         }
       });
 
       if ([301, 302, 303, 307, 308].includes(response.status)) {
         const location = response.headers.get("location");
 
-        if (!location) {
-          throw new Error("Redirect tidak memiliki tujuan.");
+        if (!location || i === MAX_REDIRECTS) {
+          throw new Error("Redirect tidak dapat diikuti.");
         }
 
-        if (attempt === MAX_REDIRECTS) {
-          throw new Error("Terlalu banyak redirect.");
-        }
-
-        target = validateURL(new URL(location, target).href);
+        current = new URL(location, checked).toString();
         continue;
       }
 
-      if (!response.ok) {
-        throw new Error(`Website mengembalikan HTTP ${response.status}.`);
-      }
-
-      const type = response.headers.get("content-type") || "";
-
-      if (
-        !type.includes("text/html") &&
-        !type.includes("application/xhtml+xml") &&
-        !type.includes("text/plain")
-      ) {
-        throw new Error("Respons bukan dokumen HTML.");
-      }
-
-      const html = await readLimited(response);
-
-      if (!html.trim()) {
-        throw new Error("Dokumen HTML kosong.");
-      }
-
-      return {
-        html,
-        finalURL: target.href,
-        contentType: type
-      };
-
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
-  throw new Error("Gagal mengikuti redirect.");
-}
-
-export default async function handler(req, res) {
-  res.setHeader("Cache-Control", "no-store");
-  res.setHeader("X-Content-Type-Options", "nosniff");
-
-  if (req.method !== "GET") {
-    res.setHeader("Allow", "GET");
-    return res.status(405).json({
-      success: false,
-      error: "Method tidak diizinkan."
-    });
-  }
-
-  try {
-    const rawURL = req.query.url;
-
-    if (typeof rawURL !== "string" || !rawURL) {
-      return res.status(400).json({
-        success: false,
-        error: "Parameter URL wajib diisi."
-      });
+      break;
     }
 
-    if (rawURL.length > 2048) {
-      return res.status(400).json({
-        success: false,
-        error: "URL terlalu panjang."
-      });
+    if (!response || !response.ok) {
+      throw new Error(`Server tujuan merespons HTTP ${response?.status || 502}.`);
     }
 
-    const result = await fetchPublicPage(rawURL);
+    const contentType = (
+      response.headers.get("content-type") || ""
+    ).split(";")[0].trim().toLowerCase();
 
-    return res.status(200).json({
+    const extension = getExtension(current);
+    const allowedTypes = TYPES[extension];
+
+    const isTextType =
+      contentType.startsWith("text/") ||
+      contentType === "application/json" ||
+      contentType.endsWith("+json") ||
+      contentType === "application/xml" ||
+      contentType.endsWith("+xml") ||
+      contentType === "image/svg+xml";
+
+    if (!isTextType) {
+      throw new Error("File binary atau tipe file ini belum didukung.");
+    }
+
+    if (
+      allowedTypes &&
+      !allowedTypes.includes(contentType) &&
+      !contentType.startsWith("text/")
+    ) {
+      throw new Error("Content-Type file tidak cocok dengan format yang diminta.");
+    }
+
+    const declaredSize = Number(response.headers.get("content-length") || 0);
+
+    if (declaredSize > MAX_SIZE) {
+      throw new Error("File terlalu besar. Maksimum 4 MB.");
+    }
+
+    const reader = response.body.getReader();
+    const chunks = [];
+    let total = 0;
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      total += value.length;
+
+      if (total > MAX_SIZE) {
+        await reader.cancel();
+        throw new Error("File melebihi batas ukuran 4 MB.");
+      }
+
+      chunks.push(value);
+    }
+
+    const buffer = Buffer.concat(chunks);
+    const source = new TextDecoder("utf-8", { fatal: false }).decode(buffer);
+
+    return send(res, 200, {
       success: true,
-      source: result.html,
-      finalURL: result.finalURL,
-      contentType: result.contentType,
-      size: new TextEncoder().encode(result.html).length
+      source,
+      finalURL: current,
+      contentType,
+      extension: getExtension(current),
+      language: detectLanguage(current, contentType),
+      size: buffer.length,
+      lines: source.split("\n").length
     });
 
   } catch (error) {
-    const message =
-      error.name === "AbortError"
-        ? "Website terlalu lama merespons."
-        : error.message || "Gagal mengambil website.";
-
-    return res.status(502).json({
+    return send(res, 502, {
       success: false,
-      error: message
+      error: error.name === "AbortError"
+        ? "Koneksi timeout."
+        : error.message || "Gagal membaca file."
     });
+  } finally {
+    clearTimeout(timer);
   }
-}
+};
