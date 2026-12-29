@@ -1,665 +1,167 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f3f6f2">
-<title>INSPECTRA — Web Source Inspector</title>
-<meta name="description" content="INSPECTRA - Public website HTML source inspector by RansVelt Project AI.">
-
+<title>INSPECTRA — Multi-File Source Inspector</title>
+<meta name="description" content="INSPECTRA - Public website and source file inspector by RansVelt Project AI.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/styles/github.min.css">
 <style>
-:root{
-  --bg:#f3f6f2;
-  --white:#fff;
-  --ink:#17221c;
-  --muted:#78877c;
-  --line:#dce5dc;
-  --green:#baff42;
-  --green2:#e8f8d8;
-  --cyan:#36d9e8;
-  --pink:#ff72b6;
-  --purple:#a78bfa;
-  --blue:#6ca7ff;
-  --shadow:7px 7px 0 #dce5dc;
-  --mono:"JetBrains Mono",monospace;
-  --heading:"Space Grotesk",sans-serif;
-  --body:"Outfit",sans-serif;
-}
+:root{--bg:#f3f6f2;--white:#fff;--ink:#17221c;--muted:#78877c;--line:#dce5dc;--green:#baff42;--green2:#e8f8d8;--cyan:#36d9e8;--pink:#ff72b6;--purple:#a78bfa;--blue:#6ca7ff;--shadow:7px 7px 0 #dce5dc;--mono:"JetBrains Mono",monospace;--heading:"Space Grotesk",sans-serif;--body:"Outfit",sans-serif}
 *{box-sizing:border-box}
-body{
-  margin:0;
-  min-height:100vh;
-  color:var(--ink);
-  font-family:var(--body);
-  background:
-    radial-gradient(circle at 1px 1px,#d9e2d9 1px,transparent 1px) 0 0/23px 23px,
-    var(--bg);
-}
-button,input{font:inherit}
-button{cursor:pointer}
-button:disabled{opacity:.45;cursor:not-allowed}
-button:focus-visible,input:focus-visible{
-  outline:3px solid var(--cyan);
-  outline-offset:3px;
-}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);background-color:var(--bg);background-image:radial-gradient(circle at 1px 1px,#d9e2d9 1px,transparent 1px);background-size:23px 23px}
+button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
 .app{width:min(1440px,100%);margin:auto;padding:26px}
-.topbar{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:15px;
-  margin-bottom:35px;
-}
-.brand{display:flex;align-items:center;gap:13px}
-.brand-mark{
-  width:46px;height:46px;
-  display:grid;place-items:center;
-  border:2px solid var(--ink);
-  background:var(--green);
-  border-radius:13px;
-  box-shadow:4px 4px 0 var(--ink);
-  font-size:20px;
-}
-.brand-name{
-  font:800 25px var(--heading);
-  letter-spacing:-1.5px;
-}
-.brand-name span{color:#6a9f25}
-.top-status{
-  display:flex;align-items:center;gap:9px;
-  border:1px solid var(--line);
-  background:white;
-  border-radius:30px;
-  padding:10px 15px;
-  font-size:12px;
-  font-weight:700;
-}
-.status-dot{
-  width:9px;height:9px;border-radius:50%;
-  background:#73d43c;
-  box-shadow:0 0 0 4px #e9f8dc;
-}
-.hero{
-  display:grid;
-  grid-template-columns:1.2fr .8fr;
-  gap:25px;
-  align-items:center;
-  margin-bottom:30px;
-}
-.hero-title{
-  font:800 clamp(42px,7vw,78px)/.98 var(--heading);
-  letter-spacing:-5px;
-  margin:0 0 18px;
-}
-.marker{position:relative;z-index:0}
-.marker:after{
-  content:"";
-  position:absolute;
-  left:-3px;right:-3px;bottom:3px;
-  height:13px;
-  background:var(--green);
-  z-index:-1;
-  transform:rotate(-1.5deg);
-  border-radius:3px;
-}
-.hero-desc{
-  max-width:580px;
-  color:var(--muted);
-  line-height:1.7;
-  font-size:16px;
-  margin:0;
-}
-.hero-art{
-  min-height:180px;
-  border:2px solid var(--ink);
-  background:#dff7e5;
-  border-radius:24px;
-  box-shadow:var(--shadow);
-  padding:22px;
-  position:relative;
-  overflow:hidden;
-}
-.art-top{display:flex;gap:7px;margin-bottom:24px}
-.art-top i{width:10px;height:10px;border-radius:50%;background:var(--pink)}
-.art-top i:nth-child(2){background:var(--green)}
-.art-top i:nth-child(3){background:var(--cyan)}
-.art-code{
-  font:12px/2 var(--mono);
-  color:#365b47;
-  position:relative;
-  z-index:2;
-}
-.art-code .a{color:#008b74}
-.art-code .b{color:#8b4bd3}
-.art-code .c{color:#d45b89}
-.art-cube{
-  position:absolute;
-  right:28px;bottom:22px;
-  width:95px;height:95px;
-  border:2px solid var(--ink);
-  background:var(--green);
-  transform:rotate(35deg) skew(-8deg,-8deg);
-  box-shadow:9px 9px 0 #8dbf4d;
-  animation:cubeFloat 4s ease-in-out infinite;
-}
-@keyframes cubeFloat{
-  0%,100%{transform:translateY(0) rotate(35deg) skew(-8deg,-8deg)}
-  50%{transform:translateY(-10px) rotate(42deg) skew(-8deg,-8deg)}
-}
-.workspace{
-  display:grid;
-  grid-template-columns:minmax(0,1fr) 285px;
-  gap:22px;
-  align-items:start;
-}
-.main-column{min-width:0}
-.panel{
-  background:var(--white);
-  border:1px solid var(--line);
-  border-radius:21px;
-  box-shadow:var(--shadow);
-}
-.fetch-panel{padding:23px;margin-bottom:23px}
-.section-heading{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  margin-bottom:18px;
-}
-.section-heading h2{
-  margin:0;
-  font:700 21px var(--heading);
-}
-.heading-tag{
-  padding:6px 10px;
-  border-radius:8px;
-  background:#eff8df;
-  color:#537c20;
-  font:600 10px var(--mono);
-}
-.url-row{display:flex;gap:10px}
-.url-wrap{flex:1;min-width:0;position:relative}
-.url-wrap i{
-  position:absolute;left:17px;top:50%;
-  transform:translateY(-50%);
-  color:#829087;
-}
-.url-input{
-  width:100%;height:55px;
-  border:1.5px solid var(--line);
-  background:#f8faf8;
-  border-radius:13px;
-  padding:0 15px 0 46px;
-  color:var(--ink);
-  font:13px var(--mono);
-}
-.url-input:focus{
-  border-color:#8abf48;
-  background:#fff;
-  outline:none;
-  box-shadow:0 0 0 4px #eaf6dc;
-}
-.inspect-btn{
-  border:2px solid var(--ink);
-  border-radius:13px;
-  padding:0 23px;
-  background:var(--green);
-  color:var(--ink);
-  font-weight:800;
-  box-shadow:4px 4px 0 var(--ink);
-  transition:.15s;
-  white-space:nowrap;
-}
-.inspect-btn:hover:not(:disabled){
-  transform:translate(-2px,-2px);
-  box-shadow:6px 6px 0 var(--ink);
-}
-.helper{
-  margin:13px 0 0;
-  color:var(--muted);
-  font-size:12px;
-  line-height:1.6;
-}
-.helper i{color:#7bb52e;margin-right:5px}
-.result-panel{overflow:hidden}
-.result-top{
-  padding:17px 20px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px;
-  border-bottom:1px solid var(--line);
-}
-.result-title{
-  display:flex;align-items:center;gap:10px;
-  font:700 16px var(--heading);
-}
-.result-title i{color:#75ad2f}
-.result-actions{display:flex;gap:7px;flex-wrap:wrap}
-.small-btn{
-  border:1px solid var(--line);
-  background:#fff;
-  border-radius:9px;
-  padding:8px 11px;
-  color:var(--ink);
-  font-size:12px;
-  font-weight:600;
-  transition:.2s;
-}
-.small-btn:hover:not(:disabled){
-  background:#f1f6ef;
-  transform:translateY(-1px);
-}
-.tabs{
-  display:flex;gap:7px;
-  padding:13px 18px;
-  border-bottom:1px solid var(--line);
-  background:#fafcfa;
-}
-.tab{
-  border:1px solid transparent;
-  background:transparent;
-  padding:9px 16px;
-  border-radius:9px;
-  color:var(--muted);
-  font-size:13px;
-  font-weight:700;
-}
-.tab.active{
-  background:var(--green);
-  border-color:var(--ink);
-  color:var(--ink);
-  box-shadow:2px 2px 0 var(--ink);
-}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:35px}
+.brand{display:flex;align-items:center;gap:13px}.brand-mark{width:46px;height:46px;display:grid;place-items:center;border:2px solid var(--ink);background:var(--green);border-radius:13px;box-shadow:4px 4px 0 var(--ink);font-size:20px}
+.brand-name{font:800 25px var(--heading);letter-spacing:-1.5px}.brand-name span{color:#6a9f25}
+.top-status{display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:white;border-radius:30px;padding:10px 15px;font-size:12px;font-weight:700}
+.status-dot{width:9px;height:9px;border-radius:50%;background:#73d43c;box-shadow:0 0 0 4px #e9f8dc}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:25px;align-items:center;margin-bottom:30px}
+.hero-title{font:800 clamp(42px,7vw,78px)/.98 var(--heading);letter-spacing:-5px;margin:0 0 18px}
+.marker{position:relative;z-index:0}.marker:after{content:"";position:absolute;left:-3px;right:-3px;bottom:3px;height:13px;background:var(--green);z-index:-1;transform:rotate(-1.5deg);border-radius:3px}
+.hero-desc{max-width:580px;color:var(--muted);line-height:1.7;font-size:16px;margin:0}
+.hero-art{min-height:180px;border:2px solid var(--ink);background:#dff7e5;border-radius:24px;box-shadow:var(--shadow);padding:22px;position:relative;overflow:hidden}
+.art-top{display:flex;gap:7px;margin-bottom:24px}.art-top i{width:10px;height:10px;border-radius:50%;background:var(--pink)}.art-top i:nth-child(2){background:var(--green)}.art-top i:nth-child(3){background:var(--cyan)}
+.art-code{font:12px/2 var(--mono);color:#365b47;position:relative;z-index:2}.art-code .a{color:#008b74}.art-code .b{color:#8b4bd3}.art-code .c{color:#d45b89}
+.art-cube{position:absolute;right:28px;bottom:22px;width:95px;height:95px;border:2px solid var(--ink);background:var(--green);transform:rotate(35deg) skew(-8deg,-8deg);box-shadow:9px 9px 0 #8dbf4d;animation:cubeFloat 4s ease-in-out infinite}
+@keyframes cubeFloat{0%,100%{transform:translateY(0) rotate(35deg) skew(-8deg,-8deg)}50%{transform:translateY(-10px) rotate(42deg) skew(-8deg,-8deg)}}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:22px;align-items:start}.main-column{min-width:0}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:21px;box-shadow:var(--shadow)}
+.fetch-panel{padding:23px;margin-bottom:23px}.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.section-heading h2{margin:0;font:700 21px var(--heading)}
+.heading-tag{padding:6px 10px;border-radius:8px;background:#eff8df;color:#537c20;font:600 10px var(--mono)}
+.url-row{display:flex;gap:10px}.url-wrap{flex:1;min-width:0;position:relative}.url-wrap i{position:absolute;left:17px;top:50%;transform:translateY(-50%);color:#829087}
+.url-input{width:100%;height:55px;border:1.5px solid var(--line);background:#f8faf8;border-radius:13px;padding:0 15px 0 46px;color:var(--ink);font:13px var(--mono)}
+.url-input:focus{border-color:#8abf48;background:#fff;outline:none;box-shadow:0 0 0 4px #eaf6dc}
+.inspect-btn{border:2px solid var(--ink);border-radius:13px;padding:0 23px;background:var(--green);color:var(--ink);font-weight:800;box-shadow:4px 4px 0 var(--ink);transition:.15s;white-space:nowrap}
+.inspect-btn:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.helper{margin:13px 0 0;color:var(--muted);font-size:12px;line-height:1.6}.helper i{color:#7bb52e;margin-right:5px}
+.result-panel{overflow:hidden}.result-top{padding:17px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+.result-title{display:flex;align-items:center;gap:10px;font:700 16px var(--heading)}.result-title i{color:#75ad2f}
+.result-actions{display:flex;gap:7px;flex-wrap:wrap}.small-btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 11px;color:var(--ink);font-size:12px;font-weight:600;transition:.2s}
+.small-btn:hover:not(:disabled){background:#f1f6ef;transform:translateY(-1px)}
+.tabs{display:flex;gap:7px;padding:13px 18px;border-bottom:1px solid var(--line);background:#fafcfa}
+.tab{border:1px solid transparent;background:transparent;padding:9px 16px;border-radius:9px;color:var(--muted);font-size:13px;font-weight:700}
+.tab.active{background:var(--green);border-color:var(--ink);color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
 .workspace-content{min-height:460px}
-.source-toolbar{
-  padding:12px 16px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  background:#f7faf7;
-  border-bottom:1px solid var(--line);
-}
-.source-toolbar label{
-  display:flex;align-items:center;gap:8px;
-  color:var(--muted);font-size:12px;
-}
-.search-wrap{position:relative;max-width:260px;width:100%}
-.search-wrap i{
-  position:absolute;left:12px;top:50%;
-  transform:translateY(-50%);
-  color:#89958d;font-size:12px;
-}
-.search-input{
-  width:100%;
-  border:1px solid var(--line);
-  border-radius:8px;
-  padding:8px 10px 8px 32px;
-  background:#fff;
-  font:11px var(--mono);
-}
-.code-view{
-  display:flex;
-  overflow:auto;
-  min-height:460px;
-  max-height:720px;
-  background:#fbfdfb;
-  font:12px/1.8 var(--mono);
-}
-.line-numbers{
-  flex:0 0 48px;
-  padding:18px 10px;
-  text-align:right;
-  color:#a2afa5;
-  background:#f0f4f0;
-  border-right:1px solid var(--line);
-  user-select:none;
-  white-space:pre;
-}
-.code-content{
-  padding:18px 20px;
-  min-width:0;
-  white-space:pre;
-  color:#34443a;
-  tab-size:2;
-}
+.source-toolbar{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f7faf7;border-bottom:1px solid var(--line)}
+.source-toolbar label{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;min-width:0}
+.file-meta{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.file-chip{border:1px solid #d9e7d3;background:#f0f8e9;color:#557d2b;padding:5px 8px;border-radius:7px;font:600 10px var(--mono);white-space:nowrap}
+.search-wrap{position:relative;max-width:260px;width:100%;flex-shrink:0}.search-wrap i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#89958d;font-size:12px}
+.search-input{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px 8px 32px;background:#fff;font:11px var(--mono)}
+.code-view{display:flex;overflow:auto;min-height:460px;max-height:720px;background:#fbfdfb;font:12px/1.8 var(--mono)}
+.line-numbers{flex:0 0 48px;padding:18px 10px;text-align:right;color:#a2afa5;background:#f0f4f0;border-right:1px solid var(--line);user-select:none;white-space:pre}
+.code-content{display:block;padding:18px 20px;min-width:0;white-space:pre;color:#34443a;tab-size:2;margin:0;background:transparent!important}
+.code-content code{font:inherit;background:transparent!important}
 .code-content mark{background:#e7ff9f;color:#17221c;border-radius:3px}
-.empty-state{
-  min-height:460px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  flex-direction:column;
-  text-align:center;
-  padding:30px;
-  color:var(--muted);
-}
-.empty-icon{
-  width:75px;height:75px;
-  border-radius:23px;
-  display:grid;place-items:center;
-  background:#eff8e6;
-  border:1px solid #d9eac8;
-  color:#6d9f32;
-  font-size:29px;
-  margin-bottom:17px;
-}
-.empty-state h3{
-  color:var(--ink);
-  font:700 19px var(--heading);
-  margin:0 0 7px;
-}
-.empty-state p{
-  font-size:13px;max-width:300px;line-height:1.6;margin:0
-}
-.preview-wrap{height:620px;background:#e9eeea}
-.preview-bar{
-  height:39px;
-  background:#f5f8f5;
-  border-bottom:1px solid var(--line);
-  display:flex;align-items:center;
-  padding:0 13px;gap:7px;
-}
-.preview-bar span{width:8px;height:8px;border-radius:50%;background:#ff8b8b}
-.preview-bar span:nth-child(2){background:#f6c65e}
-.preview-bar span:nth-child(3){background:#83d77c}
-.preview-bar small{
-  margin-left:8px;color:var(--muted);font:10px var(--mono)
-}
-.preview-frame{
-  width:100%;height:calc(100% - 39px);
-  border:0;background:#fff;
-}
-.side-panel{padding:19px;position:sticky;top:20px}
-.side-title{margin:0 0 15px;font:700 17px var(--heading)}
-.stat-card{
-  padding:14px;background:#f5f8f4;
-  border:1px solid var(--line);
-  border-radius:13px;margin-bottom:10px;
-}
-.stat-label{color:var(--muted);font-size:11px;margin-bottom:5px}
-.stat-value{font:700 20px var(--heading)}
-.stat-value span{font-size:11px;color:#7d8c80}
-.endpoint-heading,.history-heading{
-  display:flex;align-items:center;justify-content:space-between;
-  margin:22px 0 12px;
-}
-.endpoint-heading h3,.history-heading h3{
-  font:700 14px var(--heading);margin:0
-}
-.endpoint-count{font:11px var(--mono);color:#789d43}
-.endpoint-item{
-  display:flex;align-items:center;gap:9px;
-  padding:10px;border:1px solid var(--line);
-  border-radius:10px;font-size:11px;
-  color:#526157;background:#fff;
-  overflow:hidden;
-}
-.endpoint-item i{color:#8a9a8d}
-.endpoint-item.active{background:#f0f9e5;border-color:#a8d77b}
-.endpoint-item.success i{color:#5cae39}
-.endpoint-item.failed i{color:#e17d7d}
+.code-content .hljs{padding:0;background:transparent}
+.empty-state{min-height:460px;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:30px;color:var(--muted)}
+.empty-icon{width:75px;height:75px;border-radius:23px;display:grid;place-items:center;background:#eff8e6;border:1px solid #d9eac8;color:#6d9f32;font-size:29px;margin-bottom:17px}
+.empty-state h3{color:var(--ink);font:700 19px var(--heading);margin:0 0 7px}.empty-state p{font-size:13px;max-width:330px;line-height:1.6;margin:0}
+.preview-wrap{height:620px;background:#e9eeea}.preview-bar{height:39px;background:#f5f8f5;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 13px;gap:7px}
+.preview-bar span{width:8px;height:8px;border-radius:50%;background:#ff8b8b}.preview-bar span:nth-child(2){background:#f6c65e}.preview-bar span:nth-child(3){background:#83d77c}
+.preview-bar small{margin-left:8px;color:var(--muted);font:10px var(--mono)}.preview-frame{width:100%;height:calc(100% - 39px);border:0;background:#fff}
+.preview-unavailable{height:calc(100% - 39px);display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:30px;color:var(--muted);background:#fbfdfb}
+.preview-unavailable i{font-size:32px;color:#8ca18d;margin-bottom:14px}.preview-unavailable strong{font:700 17px var(--heading);color:var(--ink);margin-bottom:7px}
+.side-panel{padding:19px;position:sticky;top:20px}.side-title{margin:0 0 15px;font:700 17px var(--heading)}
+.stat-card{padding:14px;background:#f5f8f4;border:1px solid var(--line);border-radius:13px;margin-bottom:10px}
+.stat-label{color:var(--muted);font-size:11px;margin-bottom:5px}.stat-value{font:700 20px var(--heading);overflow-wrap:anywhere}.stat-value span{font-size:11px;color:#7d8c80}
+.endpoint-heading,.history-heading{display:flex;align-items:center;justify-content:space-between;margin:22px 0 12px}
+.endpoint-heading h3,.history-heading h3{font:700 14px var(--heading);margin:0}.endpoint-count{font:11px var(--mono);color:#789d43}
+.endpoint-item{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:11px;color:#526157;background:#fff;overflow:hidden}
+.endpoint-item i{color:#8a9a8d}.endpoint-item.active{background:#f0f9e5;border-color:#a8d77b}.endpoint-item.success i{color:#5cae39}.endpoint-item.failed i{color:#e17d7d}
 .endpoint-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.history-list{display:grid;gap:7px}
-.history-item{
-  border:1px solid var(--line);
-  background:#fff;border-radius:9px;
-  padding:10px;text-align:left;
-  color:#56645a;font:10px var(--mono);
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-}
-.history-item:hover{background:#f0f8e9}
-.history-empty{font-size:11px;color:#98a39b}
-.clear-history{border:0;background:none;color:#8a9690;font-size:11px}
-.footer{
-  display:flex;justify-content:space-between;
-  gap:12px;padding:25px 3px 5px;
-  color:#829087;font-size:12px;
-}
-.footer strong{color:var(--ink)}
-.footer-right{font:10px var(--mono)}
-.toast{
-  position:fixed;bottom:24px;left:50%;
-  transform:translate(-50%,20px);
-  background:#17221c;color:#fff;
-  padding:12px 17px;border-radius:11px;
-  font-size:13px;opacity:0;pointer-events:none;
-  transition:.25s;z-index:100;
-  box-shadow:4px 4px 0 var(--green);
-}
+.history-list{display:grid;gap:7px}.history-item{border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px;text-align:left;color:#56645a;font:10px var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.history-item:hover{background:#f0f8e9}.history-empty{font-size:11px;color:#98a39b}.clear-history{border:0;background:none;color:#8a9690;font-size:11px}
+.footer{display:flex;justify-content:space-between;gap:12px;padding:25px 3px 5px;color:#829087;font-size:12px}.footer strong{color:var(--ink)}.footer-right{font:10px var(--mono)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);background:#17221c;color:#fff;padding:12px 17px;border-radius:11px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:100;box-shadow:4px 4px 0 var(--green);max-width:calc(100% - 30px);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-.scan-overlay{
-  position:fixed;inset:0;z-index:90;
-  display:none;align-items:center;justify-content:center;
-  padding:20px;background:rgba(20,32,24,.48);
-  backdrop-filter:blur(8px);
-}
-.scan-overlay.show{display:flex}
-.scan-card{
-  width:min(470px,100%);
-  background:#fafff8;border:2px solid var(--ink);
-  border-radius:21px;padding:24px;
-  box-shadow:9px 9px 0 var(--green);
-  animation:scanEnter .3s ease;
-}
-@keyframes scanEnter{
-  from{opacity:0;transform:translateY(15px) scale(.97)}
-  to{opacity:1;transform:translateY(0) scale(1)}
-}
-.scan-head{
-  display:flex;align-items:center;justify-content:space-between;
-  margin-bottom:18px;
-}
-.scan-head h3{font:800 22px var(--heading);margin:0}
-.scan-badge{
-  background:var(--green);padding:6px 9px;
-  border:1px solid var(--ink);border-radius:7px;
-  font:700 10px var(--mono);
-}
-.scan-visual{
-  height:100px;background:#eaf5e9;
-  border:1px solid #cbdcc9;border-radius:13px;
-  margin-bottom:17px;position:relative;overflow:hidden;
-  display:flex;align-items:center;justify-content:center;
-}
-.scan-grid{
-  position:absolute;inset:0;
-  background:
-    linear-gradient(90deg,transparent 49%,#d2e5d1 50%,transparent 51%) 0 0/28px 28px,
-    linear-gradient(transparent 49%,#d2e5d1 50%,transparent 51%) 0 0/28px 28px;
-  opacity:.6;
-}
-.scan-beam{
-  position:absolute;width:100%;height:3px;
-  background:var(--cyan);box-shadow:0 0 15px var(--cyan);
-  top:0;animation:beam 1.4s linear infinite;
-}
-@keyframes beam{to{top:100%}}
-.scan-symbol{
-  z-index:2;font-size:36px;color:#477e32;
-  animation:pulse 1s ease-in-out infinite alternate;
-}
+.scan-overlay{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(20,32,24,.48);backdrop-filter:blur(8px)}
+.scan-overlay.show{display:flex}.scan-card{width:min(470px,100%);background:#fafff8;border:2px solid var(--ink);border-radius:21px;padding:24px;box-shadow:9px 9px 0 var(--green);animation:scanEnter .3s ease}
+@keyframes scanEnter{from{opacity:0;transform:translateY(15px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.scan-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.scan-head h3{font:800 22px var(--heading);margin:0}
+.scan-badge{background:var(--green);padding:6px 9px;border:1px solid var(--ink);border-radius:7px;font:700 10px var(--mono)}
+.scan-visual{height:100px;background:#eaf5e9;border:1px solid #cbdcc9;border-radius:13px;margin-bottom:17px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.scan-grid{position:absolute;inset:0;background-image:linear-gradient(90deg,transparent 49%,#d2e5d1 50%,transparent 51%),linear-gradient(transparent 49%,#d2e5d1 50%,transparent 51%);background-size:28px 28px;opacity:.6}
+.scan-beam{position:absolute;width:100%;height:3px;background:var(--cyan);box-shadow:0 0 15px var(--cyan);top:0;animation:beam 1.4s linear infinite}
+@keyframes beam{to{top:100%}}.scan-symbol{z-index:2;font-size:36px;color:#477e32;animation:pulse 1s ease-in-out infinite alternate}
 @keyframes pulse{to{transform:scale(1.15);opacity:.6}}
-.scan-progress{
-  height:9px;border:1px solid var(--ink);
-  background:#e9eee8;border-radius:20px;overflow:hidden;
-}
-.scan-progress-fill{
-  width:0;height:100%;background:var(--green);
-  transition:width .08s linear;
-}
-.scan-meta{
-  display:flex;justify-content:space-between;
-  margin:9px 0 15px;font:11px var(--mono);color:#64736a;
-}
-.terminal{
-  background:#18231c;color:#b8f98a;
-  border-radius:11px;padding:13px;
-  min-height:90px;max-height:115px;overflow:auto;
-  font:10px/1.8 var(--mono);
-}
-.terminal-line{display:block}
-.terminal-line:before{content:"> ";color:var(--cyan)}
-@media(max-width:900px){
-  .workspace{grid-template-columns:1fr}
-  .side-panel{position:static}
-  .hero{grid-template-columns:1fr .7fr}
-}
-@media(max-width:650px){
-  .app{padding:17px}
-  .topbar{margin-bottom:27px}
-  .brand-name{font-size:22px}
-  .top-status{font-size:10px;padding:8px 11px}
-  .hero{grid-template-columns:1fr;margin-bottom:24px}
-  .hero-title{font-size:51px;letter-spacing:-3px}
-  .hero-art{min-height:145px}
-  .art-cube{width:65px;height:65px}
-  .fetch-panel{padding:16px}
-  .url-row{flex-direction:column}
-  .inspect-btn{height:49px}
-  .result-top{align-items:flex-start;flex-direction:column}
-  .result-actions{width:100%}
-  .small-btn{flex:1}
-  .source-toolbar{align-items:flex-start;flex-direction:column}
-  .search-wrap{max-width:none}
-  .workspace-content,.code-view{min-height:390px}
-  .preview-wrap{height:500px}
-  .footer{flex-direction:column}
-}
+.scan-progress{height:9px;border:1px solid var(--ink);background:#e9eee8;border-radius:20px;overflow:hidden}.scan-progress-fill{width:0;height:100%;background:var(--green);transition:width .08s linear}
+.scan-meta{display:flex;justify-content:space-between;gap:10px;margin:9px 0 15px;font:11px var(--mono);color:#64736a}
+.terminal{background:#18231c;color:#b8f98a;border-radius:11px;padding:13px;min-height:90px;max-height:115px;overflow:auto;font:10px/1.8 var(--mono)}
+.terminal-line{display:block}.terminal-line:before{content:"> ";color:var(--cyan)}
+@media(max-width:900px){.workspace{grid-template-columns:1fr}.side-panel{position:static}.hero{grid-template-columns:1fr .7fr}}
+@media(max-width:650px){.app{padding:17px}.topbar{margin-bottom:27px}.brand-name{font-size:22px}.top-status{font-size:10px;padding:8px 11px}.hero{grid-template-columns:1fr;margin-bottom:24px}.hero-title{font-size:51px;letter-spacing:-3px}.hero-art{min-height:145px}.art-cube{width:65px;height:65px}.fetch-panel{padding:16px}.url-row{flex-direction:column}.inspect-btn{height:49px}.result-top{align-items:flex-start;flex-direction:column}.result-actions{width:100%}.small-btn{flex:1}.source-toolbar{align-items:flex-start;flex-direction:column}.search-wrap{max-width:none}.workspace-content,.code-view{min-height:390px}.preview-wrap{height:500px}.footer{flex-direction:column}}
 </style>
 </head>
-
 <body>
 <div class="app">
-
 <header class="topbar">
-  <div class="brand">
-    <div class="brand-mark"><i class="fa-solid fa-terminal"></i></div>
-    <div class="brand-name">INSPECT<span>RA</span></div>
-  </div>
-  <div class="top-status">
-    <span class="status-dot" id="systemDot"></span>
-    <span id="systemStatus">SYSTEM READY</span>
-  </div>
+  <div class="brand"><div class="brand-mark"><i class="fa-solid fa-terminal"></i></div><div class="brand-name">INSPECT<span>RA</span></div></div>
+  <div class="top-status"><span class="status-dot" id="systemDot"></span><span id="systemStatus">SYSTEM READY</span></div>
 </header>
 
 <section class="hero">
   <div>
     <h1 class="hero-title">Explore<br>the <span class="marker">source.</span></h1>
-    <p class="hero-desc">
-      Inspect struktur HTML halaman web publik melalui satu workspace.
-      Masukkan URL, jalankan pemeriksaan, lalu lihat source dan preview.
-    </p>
+    <p class="hero-desc">Inspect file dan source code dari website publik dalam satu workspace. Masukkan URL file, jalankan pemeriksaan, lalu jelajahi kode dengan syntax highlighting.</p>
   </div>
   <div class="hero-art">
     <div class="art-top"><i></i><i></i><i></i></div>
     <div class="art-code">
       <div><span class="a">const</span> inspect = <span class="b">async</span> () =&gt; {</div>
-      <div>&nbsp;&nbsp;<span class="a">return</span> website.source;</div>
-      <div>};</div>
-      <div><span class="c">// public HTML inspection</span></div>
+      <div>&nbsp;&nbsp;<span class="a">return</span> website.source;</div><div>};</div>
+      <div><span class="c">// multi-file inspection</span></div>
       <div><span class="a">system</span>.status = <span class="b">"ready"</span>;</div>
-    </div>
-    <div class="art-cube"></div>
+    </div><div class="art-cube"></div>
   </div>
 </section>
 
 <main class="workspace">
 <div class="main-column">
-
 <section class="panel fetch-panel">
-  <div class="section-heading">
-    <h2>Website Inspector</h2>
-    <span class="heading-tag">PUBLIC HTML</span>
-  </div>
+  <div class="section-heading"><h2>File Inspector</h2><span class="heading-tag">MULTI-FILE MODE</span></div>
   <form class="url-row" id="inspectForm">
-    <div class="url-wrap">
-      <i class="fa-solid fa-link"></i>
-      <input class="url-input" id="urlInput" type="text"
-        placeholder="https://example.com" autocomplete="url"
-        spellcheck="false" required>
-    </div>
-    <button class="inspect-btn" id="inspectBtn" type="submit">
-      <i class="fa-solid fa-radar"></i> Inspect Website
-    </button>
+    <div class="url-wrap"><i class="fa-solid fa-link"></i><input class="url-input" id="urlInput" type="text" placeholder="https://example.com/assets/app.js" autocomplete="url" spellcheck="false" required></div>
+    <button class="inspect-btn" id="inspectBtn" type="submit"><i class="fa-solid fa-radar"></i> Inspect File</button>
   </form>
-  <p class="helper">
-    <i class="fa-solid fa-shield-halved"></i>
-    Mengambil HTML publik melalui backend INSPECTRA. Akses situs yang membutuhkan login atau menolak request otomatis tidak dijamin.
-  </p>
+  <p class="helper"><i class="fa-solid fa-shield-halved"></i> Mendukung file teks publik seperti HTML, CSS, JS, JSON, XML, SVG, TS, Python, PHP, dan lainnya. File privat, binary, atau yang dibatasi server tidak dapat dibuka.</p>
 </section>
 
 <section class="panel result-panel">
   <div class="result-top">
-    <div class="result-title">
-      <i class="fa-solid fa-code"></i> Inspection Workspace
-    </div>
+    <div class="result-title"><i class="fa-solid fa-code"></i> Inspection Workspace</div>
     <div class="result-actions">
-      <button class="small-btn" id="copyBtn" disabled>
-        <i class="fa-regular fa-copy"></i> Copy
-      </button>
-      <button class="small-btn" id="downloadBtn" disabled>
-        <i class="fa-solid fa-download"></i> Download
-      </button>
-      <button class="small-btn" id="refreshBtn" disabled>
-        <i class="fa-solid fa-rotate"></i> Refresh
-      </button>
-      <button class="small-btn" id="fullscreenBtn" disabled>
-        <i class="fa-solid fa-expand"></i> Fullscreen
-      </button>
+      <button class="small-btn" id="copyBtn" disabled><i class="fa-regular fa-copy"></i> Copy</button>
+      <button class="small-btn" id="downloadBtn" disabled><i class="fa-solid fa-download"></i> Download</button>
+      <button class="small-btn" id="refreshBtn" disabled><i class="fa-solid fa-rotate"></i> Refresh</button>
+      <button class="small-btn" id="fullscreenBtn" disabled><i class="fa-solid fa-expand"></i> Fullscreen</button>
     </div>
   </div>
-
   <div class="tabs">
-    <button class="tab active" data-tab="source">
-      <i class="fa-solid fa-code"></i> Source
-    </button>
-    <button class="tab" data-tab="preview">
-      <i class="fa-regular fa-window-maximize"></i> Preview
-    </button>
+    <button class="tab active" data-tab="source"><i class="fa-solid fa-code"></i> Source</button>
+    <button class="tab" data-tab="preview"><i class="fa-regular fa-window-maximize"></i> Preview</button>
   </div>
-
   <div class="workspace-content">
     <div id="sourceTab">
       <div class="source-toolbar">
-        <label><i class="fa-solid fa-file-code"></i> HTML DOCUMENT</label>
-        <div class="search-wrap">
-          <i class="fa-solid fa-magnifying-glass"></i>
-          <input class="search-input" id="sourceSearch"
-            placeholder="Search in source...">
-        </div>
+        <div class="file-meta"><label><i class="fa-solid fa-file-code"></i> <span id="fileNameLabel">SOURCE FILE</span></label><span class="file-chip" id="fileTypeChip">AUTO</span><span class="file-chip" id="fileSizeChip">0 B</span></div>
+        <div class="search-wrap"><i class="fa-solid fa-magnifying-glass"></i><input class="search-input" id="sourceSearch" placeholder="Search in source..." autocomplete="off"></div>
       </div>
-      <div id="codeView" class="code-view" style="display:none">
-        <div class="line-numbers" id="lineNumbers"></div>
-        <pre class="code-content" id="codeContent"></pre>
-      </div>
-      <div class="empty-state" id="emptyState">
-        <div class="empty-icon">
-          <i class="fa-solid fa-magnifying-glass-chart"></i>
-        </div>
-        <h3>Ready to inspect</h3>
-        <p>Masukkan alamat website publik untuk mulai memeriksa source HTML.</p>
-      </div>
+      <div id="codeView" class="code-view" style="display:none"><div class="line-numbers" id="lineNumbers"></div><pre class="code-content" id="codeContent"><code id="codeInner" class="hljs"></code></pre></div>
+      <div class="empty-state" id="emptyState"><div class="empty-icon"><i class="fa-solid fa-magnifying-glass-chart"></i></div><h3>Ready to inspect</h3><p>Masukkan URL file publik untuk melihat source code dan formatnya.</p></div>
     </div>
-
     <div id="previewTab" style="display:none">
       <div class="preview-wrap">
-        <div class="preview-bar">
-          <span></span><span></span><span></span>
-          <small id="previewAddress">PREVIEW WINDOW</small>
-        </div>
-        <iframe id="previewFrame" class="preview-frame"
-          title="Website preview"
-          sandbox="allow-scripts allow-forms"
-          referrerpolicy="no-referrer"></iframe>
+        <div class="preview-bar"><span></span><span></span><span></span><small id="previewAddress">PREVIEW WINDOW</small></div>
+        <iframe id="previewFrame" class="preview-frame" title="File preview" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer" style="display:none"></iframe>
+        <div class="preview-unavailable" id="previewUnavailable"><i class="fa-regular fa-eye-slash"></i><strong>Preview tidak tersedia</strong><span>Preview hanya tersedia untuk file HTML dan SVG.</span></div>
       </div>
     </div>
   </div>
@@ -668,83 +170,38 @@ button:focus-visible,input:focus-visible{
 
 <aside class="panel side-panel">
   <h2 class="side-title">System Overview</h2>
-
-  <div class="stat-card">
-    <div class="stat-label">Inspection status</div>
-    <div class="stat-value" id="statusValue">READY <span>●</span></div>
-  </div>
-  <div class="stat-card">
-    <div class="stat-label">Source size</div>
-    <div class="stat-value" id="sizeValue">0 <span>bytes</span></div>
-  </div>
-  <div class="stat-card">
-    <div class="stat-label">HTML lines</div>
-    <div class="stat-value" id="lineValue">0 <span>lines</span></div>
-  </div>
-
-  <div class="endpoint-heading">
-    <h3>Backend Endpoint</h3>
-    <span class="endpoint-count">01 NODE</span>
-  </div>
-  <div class="endpoint-list">
-    <div class="endpoint-item" id="endpoint-0">
-      <i class="fa-solid fa-circle-dot"></i>
-      <span>INSPECTRA Vercel API</span>
-    </div>
-  </div>
-
-  <div class="history-heading">
-    <h3>Recent History</h3>
-    <button class="clear-history" id="clearHistory">Clear</button>
-  </div>
-  <div class="history-list" id="historyList">
-    <div class="history-empty">Belum ada riwayat inspeksi.</div>
-  </div>
+  <div class="stat-card"><div class="stat-label">Inspection status</div><div class="stat-value" id="statusValue">READY <span>●</span></div></div>
+  <div class="stat-card"><div class="stat-label">Detected file type</div><div class="stat-value" id="typeValue">—</div></div>
+  <div class="stat-card"><div class="stat-label">Source size</div><div class="stat-value" id="sizeValue">0 <span>bytes</span></div></div>
+  <div class="stat-card"><div class="stat-label">Source lines</div><div class="stat-value" id="lineValue">0 <span>lines</span></div></div>
+  <div class="endpoint-heading"><h3>Backend Endpoint</h3><span class="endpoint-count">01 NODE</span></div>
+  <div class="endpoint-list"><div class="endpoint-item" id="endpoint-0"><i class="fa-solid fa-circle-dot"></i><span>INSPECTRA Vercel API</span></div></div>
+  <div class="history-heading"><h3>Recent History</h3><button class="clear-history" id="clearHistory">Clear</button></div>
+  <div class="history-list" id="historyList"><div class="history-empty">Belum ada riwayat inspeksi.</div></div>
 </aside>
 </main>
-
-<footer class="footer">
-  <strong>© RansVelt Project AI</strong>
-  <div class="footer-right">INSPECTRA / WEB SOURCE INSPECTOR</div>
-</footer>
+<footer class="footer"><strong>© RansVelt Project AI</strong><div class="footer-right">INSPECTRA / MULTI-FILE SOURCE INSPECTOR</div></footer>
 </div>
 
 <div class="scan-overlay" id="scanOverlay">
   <div class="scan-card">
-    <div class="scan-head">
-      <h3>Inspecting...</h3>
-      <span class="scan-badge" id="scanState">SCANNING</span>
-    </div>
-    <div class="scan-visual">
-      <div class="scan-grid"></div>
-      <div class="scan-beam"></div>
-      <i class="fa-solid fa-microchip scan-symbol"></i>
-    </div>
-    <div class="scan-progress">
-      <div class="scan-progress-fill" id="scanProgress"></div>
-    </div>
-    <div class="scan-meta">
-      <span id="scanDetail">Initializing inspection...</span>
-      <span id="scanPercent">0%</span>
-    </div>
+    <div class="scan-head"><h3>Inspecting...</h3><span class="scan-badge" id="scanState">SCANNING</span></div>
+    <div class="scan-visual"><div class="scan-grid"></div><div class="scan-beam"></div><i class="fa-solid fa-microchip scan-symbol"></i></div>
+    <div class="scan-progress"><div class="scan-progress-fill" id="scanProgress"></div></div>
+    <div class="scan-meta"><span id="scanDetail">Initializing inspection...</span><span id="scanPercent">0%</span></div>
     <div class="terminal" id="terminal"></div>
   </div>
 </div>
-
 <div class="toast" id="toast"></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/highlight.min.js"></script>
 <script>
 "use strict";
 
-/* =====================================
-   CONFIGURATION
-===================================== */
-
 const API_PATH = "/api/inspect";
-const HISTORY_KEY = "inspectra_history_v2";
+const HISTORY_KEY = "inspectra_history_v3";
 const MIN_SCAN_DURATION = 5000;
 const REQUEST_TIMEOUT = 25000;
-
 const $ = id => document.getElementById(id);
 
 const form = $("inspectForm");
@@ -756,15 +213,13 @@ const scanPercent = $("scanPercent");
 const scanDetail = $("scanDetail");
 const scanState = $("scanState");
 const terminal = $("terminal");
-
 const codeView = $("codeView");
-const codeContent = $("codeContent");
+const codeInner = $("codeInner");
 const lineNumbers = $("lineNumbers");
 const emptyState = $("emptyState");
-
 const previewFrame = $("previewFrame");
 const previewAddress = $("previewAddress");
-
+const previewUnavailable = $("previewUnavailable");
 const copyBtn = $("copyBtn");
 const downloadBtn = $("downloadBtn");
 const refreshBtn = $("refreshBtn");
@@ -772,632 +227,287 @@ const fullscreenBtn = $("fullscreenBtn");
 
 let currentSource = "";
 let currentURL = "";
+let currentExtension = "txt";
+let currentLanguage = "plaintext";
+let currentMime = "text/plain";
 let requestNumber = 0;
 let activeController = null;
 let scanTimer = null;
 let scanStartedAt = 0;
 let scanLogs = [];
 
-/* =====================================
-   HELPERS
-===================================== */
+const EXTENSIONS = {
+  html:["html","html"], htm:["html","html"],
+  css:["css","css"],
+  js:["javascript","js"], mjs:["javascript","js"], cjs:["javascript","js"],
+  json:["json","json"], map:["json","json"],
+  xml:["xml","xml"], svg:["xml","xml"],
+  md:["markdown","markdown"], markdown:["markdown","markdown"],
+  yml:["yaml","yaml"], yaml:["yaml","yaml"],
+  ts:["typescript","ts"], tsx:["typescript","tsx"],
+  jsx:["javascript","jsx"],
+  py:["python","py"], php:["php","php"],
+  java:["java","java"], c:["c","c"], h:["c","h"], cpp:["cpp","cpp"], cc:["cpp","cc"], hpp:["cpp","hpp"],
+  cs:["csharp","cs"], go:["go","go"], rs:["rust","rs"], rb:["ruby","rb"],
+  sh:["bash","sh"], bash:["bash","bash"], zsh:["bash","zsh"],
+  sql:["sql","sql"], toml:["ini","toml"], ini:["ini","ini"], conf:["ini","conf"],
+  env:["bash","env"], properties:["properties","properties"],
+  txt:["plaintext","txt"], log:["plaintext","log"], csv:["plaintext","csv"],
+  graphql:["graphql","graphql"], gql:["graphql","gql"],
+  vue:["xml","vue"], svelte:["xml","svelte"], dockerfile:["dockerfile","dockerfile"],
+  makefile:["makefile","makefile"], gradle:["groovy","gradle"], groovy:["groovy","groovy"],
+  r:["r","r"], swift:["swift","swift"], kt:["kotlin","kt"], dart:["dart","dart"],
+  ipynb:["json","ipynb"], webmanifest:["json","webmanifest"]
+};
 
-function toast(message) {
-  const element = $("toast");
-  element.textContent = message;
-  element.classList.add("show");
-
-  clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => {
-    element.classList.remove("show");
-  }, 2700);
+function toast(message){
+  const element=$("toast"); element.textContent=message; element.classList.add("show");
+  clearTimeout(toast.timer); toast.timer=setTimeout(()=>element.classList.remove("show"),2800);
 }
-
-function formatBytes(bytes) {
-  if (bytes < 1024) return bytes + " B";
-  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
-  return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+function formatBytes(bytes){
+  if(bytes<1024)return bytes+" B";
+  if(bytes<1024*1024)return(bytes/1024).toFixed(1)+" KB";
+  return(bytes/(1024*1024)).toFixed(2)+" MB";
 }
-
-function normalizeURL(value) {
-  let input = value.trim();
-
-  if (!input) throw new Error("Masukkan URL terlebih dahulu.");
-
-  if (!/^https?:\/\//i.test(input)) {
-    input = "https://" + input;
-  }
-
+function normalizeURL(value){
+  let input=value.trim();
+  if(!input)throw new Error("Masukkan URL terlebih dahulu.");
+  if(!/^https?:\/\//i.test(input))input="https://"+input;
   let parsed;
-
-  try {
-    parsed = new URL(input);
-  } catch {
-    throw new Error("Format URL tidak valid.");
-  }
-
-  if (!["http:", "https:"].includes(parsed.protocol)) {
-    throw new Error("Protokol URL tidak didukung.");
-  }
-
-  if (!parsed.hostname || parsed.username || parsed.password) {
-    throw new Error("Alamat URL tidak valid.");
-  }
-
+  try{parsed=new URL(input)}catch{throw new Error("Format URL tidak valid.");}
+  if(!["http:","https:"].includes(parsed.protocol))throw new Error("Protokol URL tidak didukung.");
+  if(!parsed.hostname||parsed.username||parsed.password)throw new Error("Alamat URL tidak valid.");
   return parsed.href;
 }
-
-function escapeHTML(value) {
-  return value.replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[char]);
+function getExtension(url){
+  try{
+    const pathname=new URL(url).pathname;
+    const name=pathname.split("/").pop()||"";
+    if(name.startsWith(".")&&!name.includes(".",1))return name.slice(1).toLowerCase();
+    const dot=name.lastIndexOf(".");
+    return dot>0?name.slice(dot+1).toLowerCase():"";
+  }catch{return "";}
 }
-
-/* =====================================
-   BACKEND STATUS
-===================================== */
-
-function setBackendState(state) {
-  const item = $("endpoint-0");
-  const icon = item.querySelector("i");
-
-  item.classList.remove("active", "success", "failed");
-
-  if (state === "active") {
-    item.classList.add("active");
-    icon.className = "fa-solid fa-spinner fa-spin";
-  } else if (state === "success") {
-    item.classList.add("success");
-    icon.className = "fa-solid fa-circle-check";
-  } else if (state === "failed") {
-    item.classList.add("failed");
-    icon.className = "fa-solid fa-circle-xmark";
-  } else {
-    icon.className = "fa-solid fa-circle-dot";
-  }
+function detectFile(url,mime,serverLanguage,serverExtension){
+  const ext=(serverExtension||getExtension(url)||"").toLowerCase();
+  if(EXTENSIONS[ext])return{extension:ext,language:EXTENSIONS[ext][0],label:ext.toUpperCase()};
+  const type=(mime||"").toLowerCase();
+  if(type.includes("html"))return{extension:"html",language:"html",label:"HTML"};
+  if(type.includes("css"))return{extension:"css",language:"css",label:"CSS"};
+  if(type.includes("javascript")||type.includes("ecmascript"))return{extension:"js",language:"javascript",label:"JS"};
+  if(type.includes("json"))return{extension:"json",language:"json",label:"JSON"};
+  if(type.includes("xml"))return{extension:"xml",language:"xml",label:"XML"};
+  if(type.includes("svg"))return{extension:"svg",language:"xml",label:"SVG"};
+  if(type.includes("yaml"))return{extension:"yaml",language:"yaml",label:"YAML"};
+  if(type.includes("markdown"))return{extension:"md",language:"markdown",label:"MD"};
+  if(type.startsWith("text/"))return{extension:"txt",language:"plaintext",label:"TEXT"};
+  if(serverLanguage)return{extension:ext||"txt",language:serverLanguage,label:(ext||"TEXT").toUpperCase()};
+  return{extension:ext||"txt",language:"plaintext",label:(ext||"TEXT").toUpperCase()};
 }
-
-async function checkBackend() {
-  try {
-    const response = await fetch(
-      API_PATH + "?url=" + encodeURIComponent("https://example.com"),
-      {
-        method: "GET",
-        headers: { "Accept": "application/json" },
-        cache: "no-store"
-      }
-    );
-
-    if (!response.ok) throw new Error("Backend unavailable");
-
-    const data = await response.json();
-
-    if (!data.success) throw new Error(data.error || "Backend error");
-
-    $("systemStatus").textContent = "BACKEND ONLINE";
-    $("systemDot").style.background = "#73d43c";
-    return true;
-
-  } catch {
-    $("systemStatus").textContent = "BACKEND NOT VERIFIED";
-    $("systemDot").style.background = "#e6a13a";
-    return false;
-  }
+function setBackendState(state){
+  const item=$("endpoint-0"),icon=item.querySelector("i");
+  item.classList.remove("active","success","failed");
+  if(state==="active"){item.classList.add("active");icon.className="fa-solid fa-spinner fa-spin";}
+  else if(state==="success"){item.classList.add("success");icon.className="fa-solid fa-circle-check";}
+  else if(state==="failed"){item.classList.add("failed");icon.className="fa-solid fa-circle-xmark";}
+  else icon.className="fa-solid fa-circle-dot";
 }
-
-/* =====================================
-   SCAN ANIMATION
-===================================== */
-
-function addLog(message) {
-  scanLogs.push(message);
-  scanLogs = scanLogs.slice(-7);
-
-  terminal.innerHTML = "";
-
-  scanLogs.forEach(line => {
-    const item = document.createElement("span");
-    item.className = "terminal-line";
-    item.textContent = line;
-    terminal.appendChild(item);
-  });
-
-  terminal.scrollTop = terminal.scrollHeight;
+async function checkBackend(){
+  try{
+    const response=await fetch(API_PATH+"?url="+encodeURIComponent("https://example.com"),{headers:{Accept:"application/json"},cache:"no-store"});
+    const data=await response.json();
+    if(!response.ok||!data.success)throw new Error("Backend unavailable");
+    $("systemStatus").textContent="BACKEND ONLINE";$("systemDot").style.background="#73d43c";
+  }catch{$("systemStatus").textContent="BACKEND NOT VERIFIED";$("systemDot").style.background="#e6a13a";}
 }
-
-function startScan() {
-  scanStartedAt = Date.now();
-  scanLogs = [];
-
-  scanOverlay.classList.add("show");
-  scanProgress.style.width = "0%";
-  scanPercent.textContent = "0%";
-  scanDetail.textContent = "Initializing inspection...";
-  scanState.textContent = "SCANNING";
-
-  terminal.innerHTML = "";
-
-  addLog("INSPECTRA engine initialized");
-  addLog("Preparing backend connection");
-  addLog("Sending public HTML request");
-
+function addLog(message){
+  scanLogs.push(message);scanLogs=scanLogs.slice(-7);terminal.innerHTML="";
+  scanLogs.forEach(line=>{const item=document.createElement("span");item.className="terminal-line";item.textContent=line;terminal.appendChild(item);});
+  terminal.scrollTop=terminal.scrollHeight;
+}
+function startScan(){
+  scanStartedAt=Date.now();scanLogs=[];scanOverlay.classList.add("show");
+  scanProgress.style.width="0%";scanPercent.textContent="0%";scanDetail.textContent="Initializing inspection...";
+  scanState.textContent="SCANNING";terminal.innerHTML="";
+  addLog("INSPECTRA engine initialized");addLog("Preparing multi-file request");addLog("Connecting to public source");
   clearInterval(scanTimer);
-
-  scanTimer = setInterval(() => {
-    const elapsed = Date.now() - scanStartedAt;
-    const progress = Math.min(
-      (elapsed / MIN_SCAN_DURATION) * 95,
-      95
-    );
-
-    scanProgress.style.width = progress + "%";
-    scanPercent.textContent = Math.floor(progress) + "%";
-
-    if (elapsed > 1000) {
-      scanDetail.textContent = "Connecting to Vercel...";
-    }
-
-    if (elapsed > 2200) {
-      scanDetail.textContent = "Waiting for HTML response...";
-    }
-
-    if (elapsed > 3600) {
-      scanDetail.textContent = "Processing document...";
-    }
-
-    if (elapsed > 4400) {
-      scanDetail.textContent = "Finalizing inspection...";
-    }
-  }, 40);
+  scanTimer=setInterval(()=>{
+    const elapsed=Date.now()-scanStartedAt;
+    const progress=Math.min((elapsed/MIN_SCAN_DURATION)*95,95);
+    scanProgress.style.width=progress+"%";scanPercent.textContent=Math.floor(progress)+"%";
+    if(elapsed>1000)scanDetail.textContent="Connecting to Vercel...";
+    if(elapsed>2200)scanDetail.textContent="Reading remote file...";
+    if(elapsed>3600)scanDetail.textContent="Detecting file format...";
+    if(elapsed>4400)scanDetail.textContent="Preparing source viewer...";
+  },40);
 }
-
-async function waitForMinimumScan() {
-  const elapsed = Date.now() - scanStartedAt;
-  const remaining = Math.max(0, MIN_SCAN_DURATION - elapsed);
-
-  if (remaining > 0) {
-    await new Promise(resolve => setTimeout(resolve, remaining));
-  }
+async function waitForMinimumScan(){
+  const remaining=Math.max(0,MIN_SCAN_DURATION-(Date.now()-scanStartedAt));
+  if(remaining)await new Promise(resolve=>setTimeout(resolve,remaining));
 }
-
-function finishScan(success) {
-  clearInterval(scanTimer);
-
-  scanProgress.style.width = "100%";
-  scanPercent.textContent = "100%";
-  scanState.textContent = success ? "COMPLETED" : "FAILED";
-
-  scanDetail.textContent = success
-    ? "HTML response received"
-    : "Inspection could not be completed";
-
-  addLog(success
-    ? "Inspection completed"
-    : "Inspection failed"
-  );
-
-  setTimeout(() => {
-    scanOverlay.classList.remove("show");
-  }, 400);
+function finishScan(success){
+  clearInterval(scanTimer);scanProgress.style.width="100%";scanPercent.textContent="100%";
+  scanState.textContent=success?"COMPLETED":"FAILED";
+  scanDetail.textContent=success?"Source response received":"Inspection could not be completed";
+  addLog(success?"Inspection completed":"Inspection failed");
+  setTimeout(()=>scanOverlay.classList.remove("show"),400);
 }
-
-/* =====================================
-   HISTORY
-===================================== */
-
-function getHistory() {
-  try {
-    const value = JSON.parse(localStorage.getItem(HISTORY_KEY));
-    return Array.isArray(value) ? value : [];
-  } catch {
-    return [];
-  }
+function getHistory(){
+  try{const value=JSON.parse(localStorage.getItem(HISTORY_KEY));return Array.isArray(value)?value:[];}catch{return[];}
 }
-
-function saveHistory(url) {
-  const history = getHistory().filter(item => item !== url);
-  history.unshift(url);
-
-  try {
-    localStorage.setItem(
-      HISTORY_KEY,
-      JSON.stringify(history.slice(0, 8))
-    );
-  } catch {}
-
+function saveHistory(url){
+  const history=getHistory().filter(item=>item!==url);history.unshift(url);
+  try{localStorage.setItem(HISTORY_KEY,JSON.stringify(history.slice(0,8)));}catch{}
   renderHistory();
 }
-
-function renderHistory() {
-  const list = $("historyList");
-  const history = getHistory();
-
-  list.innerHTML = "";
-
-  if (!history.length) {
-    const empty = document.createElement("div");
-    empty.className = "history-empty";
-    empty.textContent = "Belum ada riwayat inspeksi.";
-    list.appendChild(empty);
-    return;
-  }
-
-  history.forEach(url => {
-    const button = document.createElement("button");
-
-    button.className = "history-item";
-    button.type = "button";
-    button.textContent = url;
-    button.title = url;
-
-    button.addEventListener("click", () => {
-      urlInput.value = url;
-      inspectWebsite();
-    });
-
-    list.appendChild(button);
+function renderHistory(){
+  const list=$("historyList"),history=getHistory();list.innerHTML="";
+  if(!history.length){const empty=document.createElement("div");empty.className="history-empty";empty.textContent="Belum ada riwayat inspeksi.";list.appendChild(empty);return;}
+  history.forEach(url=>{
+    const button=document.createElement("button");button.className="history-item";button.type="button";button.textContent=url;button.title=url;
+    button.addEventListener("click",()=>{urlInput.value=url;inspectWebsite();});list.appendChild(button);
   });
 }
-
-/* =====================================
-   SOURCE VIEW
-===================================== */
-
-function renderSource(source) {
-  currentSource = source;
-
-  const lines = source.split("\n");
-
-  lineNumbers.textContent = lines
-    .map((_, index) => index + 1)
-    .join("\n");
-
-  codeContent.textContent = source;
-
-  codeView.style.display = "flex";
-  emptyState.style.display = "none";
-
-  $("sourceSearch").value = "";
-
-  sizeValue.innerHTML =
-    formatBytes(new Blob([source]).size) +
-    " <span>bytes</span>";
-
-  lineValue.innerHTML =
-    lines.length + " <span>lines</span>";
-
-  copyBtn.disabled = false;
-  downloadBtn.disabled = false;
-  refreshBtn.disabled = false;
-  fullscreenBtn.disabled = false;
+function updateLineNumbers(source){
+  const count=source.split("\n").length;
+  lineNumbers.textContent=Array.from({length:count},(_,i)=>i+1).join("\n");
 }
-
-function applySearch() {
-  if (!currentSource) return;
-
-  const query = $("sourceSearch").value.trim();
-
-  if (!query) {
-    codeContent.textContent = currentSource;
+function highlightSource(){
+  if(!currentSource)return;
+  const query=$("sourceSearch").value;
+  updateLineNumbers(currentSource);
+  if(query){
+    const escaped=currentSource.replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+    const safeQuery=query.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+    try{
+      const regex=new RegExp(safeQuery,"gi");
+      codeInner.innerHTML=escaped.replace(regex,match=>"<mark>"+match+"</mark>");
+    }catch{codeInner.textContent=currentSource;}
     return;
   }
-
-  const escapedQuery = escapeHTML(query);
-  const escapedSource = escapeHTML(currentSource);
-
-  const safePattern = escapedQuery.replace(
-    /[.*+?^${}()|[\]\\]/g,
-    "\\$&"
-  );
-
-  const parts = escapedSource.split(
-    new RegExp("(" + safePattern + ")", "gi")
-  );
-
-  codeContent.innerHTML = parts.map(part => {
-    if (part.toLowerCase() === escapedQuery.toLowerCase()) {
-      return "<mark>" + part + "</mark>";
-    }
-    return part;
-  }).join("");
-}
-
-/* =====================================
-   PREVIEW
-===================================== */
-
-function buildPreview(source, baseURL) {
-  const safeBase = escapeHTML(baseURL);
-  const baseTag = `<base href="${safeBase}">`;
-
-  if (/<head[\s>]/i.test(source)) {
-    return source.replace(/<head([^>]*)>/i, match => {
-      return match + baseTag;
-    });
-  }
-
-  return baseTag + source;
-}
-
-function renderPreview(source, baseURL) {
-  previewFrame.srcdoc = buildPreview(source, baseURL);
-
-  try {
-    previewAddress.textContent = new URL(baseURL).hostname;
-  } catch {
-    previewAddress.textContent = "PREVIEW WINDOW";
+  codeInner.textContent=currentSource;
+  if(window.hljs){
+    try{
+      if(hljs.getLanguage(currentLanguage))hljs.highlightElement(codeInner);
+      else hljs.highlightElement(codeInner);
+    }catch{}
   }
 }
-
-/* =====================================
-   BACKEND REQUEST
-===================================== */
-
-async function requestSource(url, requestId) {
-  if (activeController) {
-    activeController.abort();
+function renderSource(source,fileInfo,mime){
+  currentSource=source;currentExtension=fileInfo.extension||"txt";currentLanguage=fileInfo.language||"plaintext";currentMime=mime||"text/plain";
+  updateLineNumbers(source);codeView.style.display="flex";emptyState.style.display="none";
+  $("sourceSearch").value="";highlightSource();
+  $("fileNameLabel").textContent=(new URL(currentURL).pathname.split("/").pop()||"SOURCE FILE").slice(0,48);
+  $("fileTypeChip").textContent=fileInfo.label;
+  $("fileSizeChip").textContent=formatBytes(new Blob([source]).size);
+  $("typeValue").textContent=fileInfo.label;
+  $("sizeValue").innerHTML=formatBytes(new Blob([source]).size)+" <span>bytes</span>";
+  $("lineValue").innerHTML=source.split("\n").length+" <span>lines</span>";
+  copyBtn.disabled=false;downloadBtn.disabled=false;refreshBtn.disabled=false;fullscreenBtn.disabled=false;
+}
+function canPreview(info){
+  return info.extension==="html"||info.extension==="htm"||info.extension==="svg";
+}
+function renderPreview(source,baseURL,info){
+  const allowed=canPreview(info);
+  previewFrame.style.display=allowed?"block":"none";
+  previewUnavailable.style.display=allowed?"none":"flex";
+  if(!allowed){previewFrame.removeAttribute("srcdoc");previewAddress.textContent="PREVIEW UNAVAILABLE";return;}
+  let documentSource=source;
+  if(info.extension!=="svg"){
+    const baseTag='<base href="'+baseURL.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'">';
+    if(/<head[\s>]/i.test(documentSource))documentSource=documentSource.replace(/<head([^>]*)>/i,match=>match+baseTag);
+    else documentSource=baseTag+documentSource;
   }
-
-  const controller = new AbortController();
-  activeController = controller;
-
-  const timeout = setTimeout(() => {
-    controller.abort();
-  }, REQUEST_TIMEOUT);
-
-  setBackendState("active");
-  addLog("Connecting to INSPECTRA API");
-
-  try {
-    const endpoint =
-      API_PATH + "?url=" + encodeURIComponent(url);
-
-    const response = await fetch(endpoint, {
-      method: "GET",
-      headers: {
-        "Accept": "application/json"
-      },
-      cache: "no-store",
-      signal: controller.signal
-    });
-
+  previewFrame.srcdoc=documentSource;
+  try{previewAddress.textContent=new URL(baseURL).hostname;}catch{previewAddress.textContent="PREVIEW WINDOW";}
+}
+async function requestSource(url,requestId){
+  if(activeController)activeController.abort();
+  const controller=new AbortController();activeController=controller;
+  const timeout=setTimeout(()=>controller.abort(),REQUEST_TIMEOUT);
+  setBackendState("active");addLog("Connecting to INSPECTRA API");
+  try{
+    const response=await fetch(API_PATH+"?url="+encodeURIComponent(url),{method:"GET",headers:{Accept:"application/json"},cache:"no-store",signal:controller.signal});
     let result;
-
-    try {
-      result = await response.json();
-    } catch {
-      throw new Error(
-        "Backend tidak mengembalikan JSON. Periksa deployment Vercel."
-      );
-    }
-
-    if (requestId !== requestNumber) {
-      throw new Error("Request dibatalkan.");
-    }
-
-    if (!response.ok || !result.success) {
-      throw new Error(
-        result.error || "Backend gagal mengambil website."
-      );
-    }
-
-    if (typeof result.source !== "string") {
-      throw new Error("Data source dari backend tidak valid.");
-    }
-
-    setBackendState("success");
-    addLog("HTML source received");
-
-    return {
-      source: result.source,
-      finalURL: result.finalURL || url
-    };
-
-  } catch (error) {
+    try{result=await response.json();}catch{throw new Error("Backend tidak mengembalikan JSON. Periksa deployment Vercel.");}
+    if(requestId!==requestNumber)throw new Error("Request dibatalkan.");
+    if(!response.ok||!result.success)throw new Error(result.error||"Backend gagal mengambil file.");
+    if(typeof result.source!=="string")throw new Error("Data source dari backend tidak valid.");
+    setBackendState("success");addLog("Source file received");
+    return{source:result.source,finalURL:result.finalURL||url,contentType:result.contentType||"text/plain",extension:result.extension||"",language:result.language||""};
+  }catch(error){
     setBackendState("failed");
-
-    if (error.name === "AbortError") {
-      throw new Error("Request timeout atau dibatalkan.");
-    }
-
+    if(error.name==="AbortError")throw new Error("Request timeout atau dibatalkan.");
     throw error;
-
-  } finally {
-    clearTimeout(timeout);
-
-    if (activeController === controller) {
-      activeController = null;
-    }
+  }finally{
+    clearTimeout(timeout);if(activeController===controller)activeController=null;
   }
 }
-
-/* =====================================
-   INSPECT WEBSITE
-===================================== */
-
-async function inspectWebsite() {
-  let url;
-
-  try {
-    url = normalizeURL(urlInput.value);
-  } catch (error) {
-    toast(error.message);
-    return;
-  }
-
-  requestNumber++;
-  const requestId = requestNumber;
-
-  if (activeController) {
-    activeController.abort();
-    activeController = null;
-  }
-
-  currentURL = url;
-
-  inspectBtn.disabled = true;
-  inspectBtn.innerHTML =
-    '<i class="fa-solid fa-spinner fa-spin"></i> Inspecting';
-
-  statusValue.innerHTML = "SCANNING <span>●</span>";
-
-  startScan();
-
-  let success = false;
-
-  try {
-    const result = await requestSource(url, requestId);
-
-    if (requestId !== requestNumber) return;
-
-    await waitForMinimumScan();
-
-    if (requestId !== requestNumber) return;
-
-    renderSource(result.source);
-    renderPreview(result.source, result.finalURL);
-
-    currentURL = result.finalURL;
+async function inspectWebsite(){
+  let url;try{url=normalizeURL(urlInput.value);}catch(error){toast(error.message);return;}
+  requestNumber++;const requestId=requestNumber;
+  if(activeController){activeController.abort();activeController=null;}
+  currentURL=url;inspectBtn.disabled=true;inspectBtn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Inspecting';
+  $("statusValue").innerHTML="SCANNING <span>●</span>";startScan();let success=false;
+  try{
+    const result=await requestSource(url,requestId);
+    if(requestId!==requestNumber)return;
+    await waitForMinimumScan();if(requestId!==requestNumber)return;
+    currentURL=result.finalURL;
+    const info=detectFile(result.finalURL,result.contentType,result.language,result.extension);
+    renderSource(result.source,info,result.contentType);
+    renderPreview(result.source,result.finalURL,info);
     saveHistory(result.finalURL);
-
-    statusValue.innerHTML = "COMPLETED <span>●</span>";
-
-    addLog("Source rendered in workspace");
-
-    success = true;
-    toast("Website berhasil diperiksa.");
-
-  } catch (error) {
-    if (requestId !== requestNumber) return;
-
-    await waitForMinimumScan();
-
-    if (requestId !== requestNumber) return;
-
-    statusValue.innerHTML = "FAILED <span>●</span>";
-    toast(error.message || "Gagal mengambil HTML.");
-
-    addLog(error.message || "Request failed");
-
-  } finally {
-    if (requestId === requestNumber) {
-      finishScan(success);
-
-      inspectBtn.disabled = false;
-      inspectBtn.innerHTML =
-        '<i class="fa-solid fa-radar"></i> Inspect Website';
+    $("statusValue").innerHTML="COMPLETED <span>●</span>";
+    addLog("Detected format: "+info.label);addLog("Source rendered in workspace");
+    success=true;toast("File "+info.label+" berhasil diperiksa.");
+  }catch(error){
+    if(requestId!==requestNumber)return;
+    await waitForMinimumScan();if(requestId!==requestNumber)return;
+    $("statusValue").innerHTML="FAILED <span>●</span>";toast(error.message||"Gagal mengambil file.");
+    addLog(error.message||"Request failed");
+  }finally{
+    if(requestId===requestNumber){
+      finishScan(success);inspectBtn.disabled=false;
+      inspectBtn.innerHTML='<i class="fa-solid fa-radar"></i> Inspect File';
     }
   }
 }
 
-/* =====================================
-   TABS
-===================================== */
-
-document.querySelectorAll(".tab").forEach(tab => {
-  tab.addEventListener("click", () => {
-    const target = tab.dataset.tab;
-
-    document.querySelectorAll(".tab").forEach(item => {
-      item.classList.toggle("active", item === tab);
-    });
-
-    $("sourceTab").style.display =
-      target === "source" ? "block" : "none";
-
-    $("previewTab").style.display =
-      target === "preview" ? "block" : "none";
+document.querySelectorAll(".tab").forEach(tab=>{
+  tab.addEventListener("click",()=>{
+    const target=tab.dataset.tab;
+    document.querySelectorAll(".tab").forEach(item=>item.classList.toggle("active",item===tab));
+    $("sourceTab").style.display=target==="source"?"block":"none";
+    $("previewTab").style.display=target==="preview"?"block":"none";
   });
 });
-
-/* =====================================
-   BUTTON ACTIONS
-===================================== */
-
-form.addEventListener("submit", event => {
-  event.preventDefault();
-  inspectWebsite();
+form.addEventListener("submit",event=>{event.preventDefault();inspectWebsite();});
+$("sourceSearch").addEventListener("input",highlightSource);
+copyBtn.addEventListener("click",async()=>{
+  if(!currentSource)return;
+  try{await navigator.clipboard.writeText(currentSource);toast("Source berhasil disalin.");}
+  catch{toast("Clipboard tidak tersedia.");}
 });
-
-$("sourceSearch").addEventListener("input", applySearch);
-
-copyBtn.addEventListener("click", async () => {
-  if (!currentSource) return;
-
-  try {
-    await navigator.clipboard.writeText(currentSource);
-    toast("HTML source berhasil disalin.");
-  } catch {
-    toast("Clipboard tidak tersedia.");
-  }
+downloadBtn.addEventListener("click",()=>{
+  if(!currentSource)return;
+  const blob=new Blob([currentSource],{type:"text/plain;charset=utf-8"});
+  const objectURL=URL.createObjectURL(blob),link=document.createElement("a");
+  link.href=objectURL;link.download="inspectra-source."+currentExtension;
+  document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(objectURL),1000);toast("Source berhasil diunduh.");
 });
-
-downloadBtn.addEventListener("click", () => {
-  if (!currentSource) return;
-
-  const blob = new Blob([currentSource], {
-    type: "text/html;charset=utf-8"
-  });
-
-  const objectURL = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-
-  link.href = objectURL;
-  link.download = "inspectra-source.html";
-
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-
-  setTimeout(() => URL.revokeObjectURL(objectURL), 1000);
-
-  toast("HTML berhasil diunduh.");
+refreshBtn.addEventListener("click",()=>{if(currentURL){urlInput.value=currentURL;inspectWebsite();}});
+fullscreenBtn.addEventListener("click",async()=>{
+  const preview=$("previewTab");document.querySelector('[data-tab="preview"]').click();
+  try{if(!document.fullscreenElement)await preview.requestFullscreen();else await document.exitFullscreen();}
+  catch{toast("Fullscreen tidak didukung.");}
 });
-
-refreshBtn.addEventListener("click", () => {
-  if (!currentURL) return;
-
-  urlInput.value = currentURL;
-  inspectWebsite();
-});
-
-fullscreenBtn.addEventListener("click", async () => {
-  const preview = $("previewTab");
-
-  document.querySelector('[data-tab="preview"]').click();
-
-  try {
-    if (!document.fullscreenElement) {
-      await preview.requestFullscreen();
-    } else {
-      await document.exitFullscreen();
-    }
-  } catch {
-    toast("Fullscreen tidak didukung.");
-  }
-});
-
-$("clearHistory").addEventListener("click", () => {
-  localStorage.removeItem(HISTORY_KEY);
-  renderHistory();
-  toast("Riwayat dihapus.");
-});
-
-/* =====================================
-   INIT
-===================================== */
-
+$("clearHistory").addEventListener("click",()=>{localStorage.removeItem(HISTORY_KEY);renderHistory();toast("Riwayat dihapus.");});
 renderHistory();
 checkBackend();
-
-window.addEventListener("beforeunload", () => {
-  if (activeController) activeController.abort();
-  clearInterval(scanTimer);
-});
+window.addEventListener("beforeunload",()=>{if(activeController)activeController.abort();clearInterval(scanTimer);});
 </script>
 </body>
 </html>
